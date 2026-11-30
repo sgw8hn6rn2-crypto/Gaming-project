@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://cjmb3uf4lxssq"]
+
+[ext_resource type="Script" path="res://scenes/save_point/save_point.gd" id="1_pq8q7"]
+
+[node name="Root" type="Control" unique_id=1166514356]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_pq8q7")
