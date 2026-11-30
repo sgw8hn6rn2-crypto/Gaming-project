@@ -300,3 +300,22 @@ func test_failed_parry_takes_extra_damage() -> void:
 	assert_eq(r["counters"], 0)
 	for t in r["party"].active:
 		assert_eq(t.hp, 100 - DamageCalc.damage(30, 1.0, 1.25, 10))
+
+
+func test_first_strike_party_acts_first() -> void:
+	var c1 := BattleController.new(_party(10), _boss(12), [_attack()], 1)
+	c1.start()
+	assert_eq(c1.actor, c1.boss, "boss is faster without first strike")
+	var c2 := BattleController.new(_party(10), _boss(12), [_attack()], 1, -1, true)
+	c2.start()
+	assert_true(c2.actor != c2.boss, "party acts first with first strike")
+
+
+func test_shared_items_persist() -> void:
+	var items := { "potion": 1, "revive": 0 }
+	var p := _party()
+	var c := BattleController.new(p, _boss(), [_attack()], 1, -1, false, items)
+	c.start()
+	p.active[1].take_damage(50)
+	assert_true(c.choose_item("potion", p.active[1]))
+	assert_eq(items["potion"], 0)

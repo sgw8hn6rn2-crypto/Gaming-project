@@ -35,15 +35,22 @@ var phase: Phase = Phase.PLAYER_CHOOSE
 var actor: Battler
 var pending_attack: BossAttack
 var pending_targets: Array = []
-var items: Dictionary = { "potion": 3, "revive": 2 }
+const DEFAULT_ITEMS := { "potion": 3, "revive": 2 }
+
+## Shared with the caller when passed in, so items spent here stay spent.
+var items: Dictionary
 
 var _pending_power := 1.0
 var _pending_is_basic := false
 var _resolved_hits: Dictionary = {}
 
 
-func _init(p: Party, b: Battler, attacks: Array[BossAttack], seed_value: int, boss_start_hp: int = -1) -> void:
+func _init(p: Party, b: Battler, attacks: Array[BossAttack], seed_value: int, boss_start_hp: int = -1, first_strike := false, shared_items: Dictionary = {}) -> void:
 	party = p
+	items = shared_items if not shared_items.is_empty() else DEFAULT_ITEMS.duplicate()
+	if first_strike:
+		for m in party.active:
+			m.gauge = Tuning.GAUGE_FULL * 0.5
 	boss = b
 	brain = BossBrain.new(attacks, seed_value)
 	if boss_start_hp > 0:

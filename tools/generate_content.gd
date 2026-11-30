@@ -32,7 +32,7 @@ func _char(id: String, name: String, hp: int, atk: int, def: int, spd: int, skil
 	_save(d, "res://data/characters/%s.tres" % id)
 
 
-func _attack(id: String, name: String, power: float, hits: Array, wide: bool, weight: int, text: String) -> void:
+func _attack(id: String, name: String, power: float, hits: Array, wide: bool, weight: int, text: String, folder := "warden_attacks") -> void:
 	var a := BossAttack.new()
 	a.id = StringName(id)
 	a.display_name = name
@@ -41,7 +41,7 @@ func _attack(id: String, name: String, power: float, hits: Array, wide: bool, we
 	a.party_wide = wide
 	a.weight = weight
 	a.telegraph_text = text
-	_save(a, "res://data/bosses/warden_attacks/%s.tres" % id)
+	_save(a, "res://data/bosses/%s/%s.tres" % [folder, id])
 
 
 func _save(r: Resource, path: String) -> void:
@@ -80,5 +80,16 @@ func _initialize() -> void:
 	_attack("crushing_swing", "Crushing Swing", 1.6, [1.2], false, 3, "The Warden raises its hammer...")
 	_attack("flurry", "Flurry", 0.6, [0.6, 0.9, 1.2], false, 3, "The Warden readies a flurry!")
 	_attack("shockwave", "Shockwave", 1.0, [1.5], true, 2, "The ground trembles...")
+	var s := BattlerData.new()
+	s.id = &"shade"
+	s.display_name = "Shade"
+	s.max_hp = 140
+	s.atk = 18
+	s.def = 6
+	s.speed = 10
+	s.color = Color("#5b3f7a")
+	_save(s, "res://data/bosses/shade.tres")
+	_attack("shade_lunge", "Lunge", 1.2, [0.9], false, 3, "The Shade coils to lunge...", "shade_attacks")
+	_attack("shade_twin_slash", "Twin Slash", 0.7, [0.7, 1.0], false, 2, "The Shade raises both claws!", "shade_attacks")
 	print("content generated")
 	quit(0)

@@ -75,6 +75,13 @@ func is_wiped() -> bool:
 	return true
 
 
+## New battle: SP and turn gauges reset, HP and KO carry over.
+func reset_for_battle() -> void:
+	for b in all_members():
+		b.sp = 0
+		b.gauge = 0.0
+
+
 func full_restore_all() -> void:
 	for b in all_members():
 		b.full_restore()

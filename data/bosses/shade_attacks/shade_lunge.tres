@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BossAttack" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/boss_attack.gd" id="1_p75k3"]
+
+[resource]
+script = ExtResource("1_p75k3")
+id = &"shade_lunge"
+display_name = "Lunge"
+power = 1.2
+hit_times = PackedFloat32Array(0.9)
+weight = 3
+telegraph_text = "The Shade coils to lunge..."

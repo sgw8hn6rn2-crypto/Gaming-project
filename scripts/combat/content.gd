@@ -4,6 +4,11 @@ extends RefCounted
 
 const CHARACTER_IDS := ["kael", "mira", "ren", "tess", "oda", "vey"]
 const WARDEN := "res://data/bosses/warden.tres"
+const SHADE := "res://data/bosses/shade.tres"
+const SHADE_ATTACKS := [
+	"res://data/bosses/shade_attacks/shade_lunge.tres",
+	"res://data/bosses/shade_attacks/shade_twin_slash.tres",
+]
 const WARDEN_ATTACKS := [
 	"res://data/bosses/warden_attacks/crushing_swing.tres",
 	"res://data/bosses/warden_attacks/flurry.tres",
@@ -32,3 +37,22 @@ static func warden_attacks() -> Array[BossAttack]:
 	for p in WARDEN_ATTACKS:
 		out.append(load(p))
 	return out
+
+
+static func shade() -> BattlerData:
+	return load(SHADE)
+
+
+static func shade_attacks() -> Array[BossAttack]:
+	var out: Array[BossAttack] = []
+	for p in SHADE_ATTACKS:
+		out.append(load(p))
+	return out
+
+
+## &"warden" (boss) or &"shade" (regular enemy).
+static func encounter(id: StringName) -> Encounter:
+	match id:
+		&"shade":
+			return Encounter.make(&"shade", shade(), shade_attacks(), false)
+	return Encounter.make(&"warden", warden(), warden_attacks(), true)
