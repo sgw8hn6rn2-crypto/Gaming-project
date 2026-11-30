@@ -41,6 +41,7 @@ func test_enemy_turn_frame_runs_without_errors() -> void:
 
 
 func _scene_in_enemy_turn(attack: BossAttack):
+	GameState.rest()
 	var root: Window = (Engine.get_main_loop() as SceneTree).root
 	var b = load("res://scenes/battle/battle.tscn").instantiate()
 	root.add_child(b)
@@ -119,3 +120,47 @@ func test_dodge_button_records_dodge() -> void:
 	b._unhandled_input(ev)
 	assert_eq(b._defense.result(0)["move"], TimingJudge.Move.DODGE)
 	_free_scene(b)
+
+
+func _battle_with(enc_id: StringName):
+	GameState.rest()
+	GameState.start_encounter(Content.encounter(enc_id), &"e0", false, Vector2(100, 100))
+	var root: Window = (Engine.get_main_loop() as SceneTree).root
+	var b = load("res://scenes/battle/battle.tscn").instantiate()
+	root.add_child(b)
+	return b
+
+
+func test_battle_uses_pending_encounter() -> void:
+	var b = _battle_with(&"shade")
+	assert_eq(b.boss.data.id, &"shade")
+	assert_false(b.encounter.is_boss)
+	_free_scene(b)
+	GameState.rest()
+
+
+func test_battle_uses_persistent_party_hp() -> void:
+	GameState.rest()
+	var m: Battler = GameState.get_party().active[0]
+	m.take_damage(30)
+	GameState.start_encounter(Content.encounter(&"shade"), &"e0", false, Vector2.ZERO)
+	var root: Window = (Engine.get_main_loop() as SceneTree).root
+	var b = load("res://scenes/battle/battle.tscn").instantiate()
+	root.add_child(b)
+	assert_eq(b.party.active[0].hp, m.data.max_hp - 30)
+	_free_scene(b)
+	GameState.rest()
+
+
+func test_battle_first_strike_from_field() -> void:
+	GameState.rest()
+	GameState.start_encounter(Content.encounter(&"shade"), &"e0", true, Vector2.ZERO)
+	var root: Window = (Engine.get_main_loop() as SceneTree).root
+	var b = load("res://scenes/battle/battle.tscn").instantiate()
+	root.add_child(b)
+	assert_true(b.ctrl.actor != b.boss)
+	# The party's half-full gauges reach 100 in about half the ticks, so the
+	# Shade has charged far less than it would without a first strike (80).
+	assert_true(b.boss.gauge < 60.0, "boss gauge %s" % b.boss.gauge)
+	_free_scene(b)
+	GameState.rest()

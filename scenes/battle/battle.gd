@@ -4,7 +4,6 @@ extends Control
 
 signal finished(victory: bool)
 
-const BOSS_ID := &"warden"
 const ATTACK_IMPACT := 0.5           # seconds from prompt start to impact
 const ATTACK_LATE_LIMIT := 0.4       # no press by impact + this = no press
 const DEFENSE_RESOLVE_AFTER := DefenseInput.RESOLVE_AFTER  # judge each hit this long after it lands
@@ -12,7 +11,8 @@ const SQUARE_LEAD := 0.6             # the defense square starts closing this lo
 const END_DELAY := 1.6
 const DEBUG_LOSS_PRESETS := [0, 4, 11, 21]
 const DEFENSE_HINT := "Z parry   X dodge   hold C block"
-const SAVE_POINT_SCENE := "res://scenes/save_point/save_point.tscn"
+const FIELD_SCENE := "res://scenes/field/field.tscn"
+const TITLE_SCENE := "res://scenes/title/title.tscn"
 const DEFEAT_SCENE := "res://scenes/defeat/defeat.tscn"
 
 enum Mode { NONE, ATTACK_TIMING, DEFENSE, ENDED }
@@ -23,6 +23,7 @@ const SLOT_SIZE := Vector2(20, 28)
 const SLOT_STEP := 37.0
 
 var ctrl: BattleController
+var encounter: Encounter
 var party: Party
 var boss: Battler
 
@@ -64,12 +65,13 @@ func _ready() -> void:
 	_menu.item_chosen.connect(_on_item_chosen)
 	_menu.swap_chosen.connect(_on_swap_chosen)
 
-	party = Content.build_party()
-	boss = Battler.new(Content.warden())
-	var start_hp: int = GameState.pending_boss_start_hp
+	encounter = GameState.encounter if GameState.encounter else Content.encounter(&"warden")
+	party = GameState.get_party()
+	party.reset_for_battle()
+	boss = Battler.new(encounter.enemy)
+	var start_hp: int = GameState.pending_boss_start_hp if encounter.is_boss else -1
 	GameState.pending_boss_start_hp = -1
-	GameState.last_boss_id = BOSS_ID
-	ctrl = BattleController.new(party, boss, Content.warden_attacks(), randi(), start_hp)
+	ctrl = BattleController.new(party, boss, encounter.attacks, randi(), start_hp, GameState.first_strike, GameState.items)
 	ctrl.phase_changed.connect(_on_phase_changed)
 	ctrl.actor_changed.connect(func(_a: Battler) -> void: _refresh())
 	ctrl.damage_dealt.connect(_on_damage)
@@ -77,7 +79,7 @@ func _ready() -> void:
 	ctrl.enemy_attack_started.connect(_on_enemy_attack)
 	ctrl.swapped.connect(func(_o: Battler, _i: Battler) -> void: _refresh())
 	ctrl.battle_ended.connect(_on_battle_ended)
-	_debug_preset = DEBUG_LOSS_PRESETS.find(GameState.loss_assist.losses(BOSS_ID))
+	_debug_preset = DEBUG_LOSS_PRESETS.find(GameState.loss_assist.losses(encounter.id))
 	ctrl.start()
 	_refresh()
 
@@ -159,17 +161,21 @@ func _on_battle_ended(victory: bool) -> void:
 	_prompt.ring_progress = -1.0
 	_prompt.square_progresses.clear()
 	_hint.text = ""
+	var name := boss.data.display_name
 	if victory:
-		GameState.loss_assist.record_victory(BOSS_ID)
-		_message.text = "The Warden is defeated!"
+		if encounter.is_boss:
+			GameState.loss_assist.record_victory(encounter.id)
+		_message.text = "%s is defeated!" % name
 	else:
-		GameState.loss_assist.record_loss(BOSS_ID, boss.hp, boss.data.max_hp)
+		if encounter.is_boss:
+			GameState.loss_assist.record_loss(encounter.id, boss.hp, boss.data.max_hp)
 		_message.text = "Your party has fallen..."
+	GameState.finish_battle(victory)
 	_refresh()
 	await get_tree().create_timer(END_DELAY).timeout
 	finished.emit(victory)
 	if victory:
-		_message.text = "The Warden is defeated!  Press action to continue."
+		_message.text = ("Area cleared!" if encounter.is_boss else "Victory!") + "  Press action."
 		_victory_wait = true
 	else:
 		_change_scene(DEFEAT_SCENE)
@@ -207,7 +213,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("debug_losses"):
 		_debug_preset = (_debug_preset + 1) % DEBUG_LOSS_PRESETS.size()
 		var n: int = DEBUG_LOSS_PRESETS[_debug_preset]
-		GameState.loss_assist.debug_set_losses(BOSS_ID, n)
+		GameState.loss_assist.debug_set_losses(encounter.id, n)
 		_float_text(Vector2(160, 24), "DEBUG: Warden losses = %d" % n, Color.ORANGE)
 		get_viewport().set_input_as_handled()
 		return
@@ -235,7 +241,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		Mode.ENDED:
 			if _victory_wait:
 				_victory_wait = false
-				_change_scene(SAVE_POINT_SCENE)
+				get_viewport().set_input_as_handled()
+				_change_scene(TITLE_SCENE if encounter.is_boss else FIELD_SCENE)
+				return
 	get_viewport().set_input_as_handled()
 
 

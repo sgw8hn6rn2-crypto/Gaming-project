@@ -1,14 +1,16 @@
 extends Control
-## Shown after losing. Lists the loss-assist options for this boss.
+## Shown after losing. Bosses offer the tiered loss-assist retries; regular
+## enemies only offer the save point.
 
 const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
-const SAVE_POINT_SCENE := "res://scenes/save_point/save_point.tscn"
+const FIELD_SCENE := "res://scenes/field/field.tscn"
 
 var options: Array = []
 var labels: Array[String] = []
 var cursor := 0
 var _boss_id: StringName
 var _max_hp := 600
+var _is_boss := true
 
 
 ## Ignore input briefly so a player still mashing from the fight does not pick
@@ -27,10 +29,12 @@ func _ready() -> void:
 	var t := Theme.new()
 	t.default_font_size = 8
 	theme = t
-	_boss_id = GameState.last_boss_id if GameState.last_boss_id != &"" else &"warden"
-	_max_hp = Content.warden().max_hp
+	var enc: Encounter = GameState.encounter if GameState.encounter else Content.encounter(&"warden")
+	_boss_id = enc.id
+	_max_hp = enc.enemy.max_hp
+	_is_boss = enc.is_boss
 	var la: LossAssist = GameState.loss_assist
-	options = la.options(_boss_id)
+	options = la.options(_boss_id) if _is_boss else [LossAssist.Option.SAVE_POINT]
 	for o in options:
 		labels.append(_label_for(o, la))
 
@@ -63,9 +67,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _choose(o: LossAssist.Option) -> void:
 	if o == LossAssist.Option.SAVE_POINT:
-		GameState.pending_boss_start_hp = -1
-		get_tree().change_scene_to_file(SAVE_POINT_SCENE)
+		GameState.rest()
+		get_tree().change_scene_to_file(FIELD_SCENE)
 		return
+	# Instant retry: same encounter, party fully healed, items refilled.
+	GameState.get_party().full_restore_all()
+	GameState.items = GameState.DEFAULT_ITEMS.duplicate()
 	GameState.pending_boss_start_hp = GameState.loss_assist.start_hp(_boss_id, o, _max_hp)
 	get_tree().change_scene_to_file(BATTLE_SCENE)
 
@@ -75,7 +82,8 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, 320, 180), Color("#120c14"))
 	var n := GameState.loss_assist.losses(_boss_id)
 	draw_string(font, Vector2(0, 40), "DEFEATED", HORIZONTAL_ALIGNMENT_CENTER, 320, 16, Color("#ef5350"))
-	draw_string(font, Vector2(0, 56), "Losses to this boss: %d" % n, HORIZONTAL_ALIGNMENT_CENTER, 320, 8, Color(0.7, 0.7, 0.75))
+	if _is_boss:
+		draw_string(font, Vector2(0, 56), "Losses to this boss: %d" % n, HORIZONTAL_ALIGNMENT_CENTER, 320, 8, Color(0.7, 0.7, 0.75))
 	for i in labels.size():
 		var y := 84.0 + i * 14.0
 		var col := Color.YELLOW if i == cursor else Color.WHITE
