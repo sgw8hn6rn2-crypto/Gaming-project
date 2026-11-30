@@ -1,9 +1,8 @@
 # RPG Combat Slice
 
-A 16-bit style turn-based RPG with soulslike combat, built in Godot. This first milestone is a single boss fight against **the Warden**, made to test whether the combat feels right. Art is placeholder.
+A 16-bit style turn-based RPG with soulslike combat, built in Godot. Start at the title screen, explore a side-scrolling area, fight roaming Shades, and face **the Warden** behind the boss door. Art is placeholder.
 
-Design: `docs/superpowers/specs/2026-11-25-core-game-design.md`
-Build plan: `docs/superpowers/plans/2026-11-25-combat-slice.md`
+Design: `docs/superpowers/specs/2026-11-25-core-game-design.md` (combat) and `docs/superpowers/specs/2026-11-30-title-and-field-design.md` (title and field)
 
 ## Play it
 
@@ -14,6 +13,17 @@ Build plan: `docs/superpowers/plans/2026-11-25-combat-slice.md`
 
 ## Controls
 
+### Exploring
+
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Move | Left / Right | D-pad / stick |
+| Jump (hold for higher) | Z or Space | A |
+| Strike (first strike on enemies) | X | X |
+| Use save point / enter boss door | Up | D-pad up |
+
+### Battle
+
 | Action | Keyboard | Gamepad |
 |---|---|---|
 | Confirm, timed attack, **parry** | Z or Space | A |
@@ -22,6 +32,14 @@ Build plan: `docs/superpowers/plans/2026-11-25-combat-slice.md`
 | Back | X or Esc | B |
 | Move in menus | Arrow keys | D-pad |
 | Debug: set Warden loss count (0, 4, 11, 21) | F9 | |
+
+## How exploring works
+
+- **Enemies** roam the area. Touching one starts a battle. **Strike it first** (X) and your party starts the battle with half-full turn gauges, so you usually act first.
+- **HP carries over** between battles. Knocked-out characters stay down.
+- **The save point** (the blue crystal, press Up) fully heals the party and refills items, but **every enemy comes back**.
+- Losing to a Shade sends you back to the save point. Losing to the Warden offers the retry options below.
+- Beat the Warden to clear the area and return to the title.
 
 ## How combat works
 
