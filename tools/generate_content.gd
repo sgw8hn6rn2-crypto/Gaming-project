@@ -6,10 +6,11 @@ extends SceneTree
 
 
 
-func _skill(id: String, name: String, cost: int, power: float, target: int, effect: int, timed: bool) -> SkillData:
+func _skill(id: String, name: String, cost: int, power: float, target: int, effect: int, timed: bool, desc: String) -> SkillData:
 	var s := SkillData.new()
 	s.id = StringName(id)
 	s.display_name = name
+	s.description = desc
 	s.sp_cost = cost
 	s.power = power
 	s.target = target
@@ -52,13 +53,13 @@ func _save(r: Resource, path: String) -> void:
 
 
 func _initialize() -> void:
-	var bash := _skill("shield_bash", "Shield Bash", 2, 1.4, SkillData.Target.ENEMY, SkillData.Effect.DAMAGE, true)
-	var mend := _skill("mend", "Mend", 2, 0.35, SkillData.Target.ALLY, SkillData.Effect.HEAL, false)
-	var light := _skill("revive_light", "Revive Light", 4, 0.3, SkillData.Target.ALLY_KO, SkillData.Effect.REVIVE, false)
-	var twin := _skill("twin_cut", "Twin Cut", 3, 1.8, SkillData.Target.ENEMY, SkillData.Effect.DAMAGE, true)
-	var flare := _skill("flare", "Flare", 3, 2.0, SkillData.Target.ENEMY, SkillData.Effect.DAMAGE, true)
-	var rally := _skill("rally", "Rally", 3, 0.2, SkillData.Target.ALL_ALLIES, SkillData.Effect.HEAL, false)
-	var pierce := _skill("pierce", "Pierce", 2, 1.5, SkillData.Target.ENEMY, SkillData.Effect.DAMAGE, true)
+	var bash := _skill("shield_bash", "Shield Bash", 2, 1.4, SkillData.Target.ENEMY, SkillData.Effect.DAMAGE, true, "Slam the enemy with a shield for 1.4x damage. Timed: press as the ring closes.")
+	var mend := _skill("mend", "Mend", 2, 0.35, SkillData.Target.ALLY, SkillData.Effect.HEAL, false, "Heal one ally for 35% of their max HP.")
+	var light := _skill("revive_light", "Revive Light", 4, 0.3, SkillData.Target.ALLY_KO, SkillData.Effect.REVIVE, false, "Revive a knocked-out ally with 30% of their max HP.")
+	var twin := _skill("twin_cut", "Twin Cut", 3, 1.8, SkillData.Target.ENEMY, SkillData.Effect.DAMAGE, true, "Two quick slashes for 1.8x damage. Timed: press as the ring closes.")
+	var flare := _skill("flare", "Flare", 3, 2.0, SkillData.Target.ENEMY, SkillData.Effect.DAMAGE, true, "A burst of flame for 2.0x damage. Timed: press as the ring closes.")
+	var rally := _skill("rally", "Rally", 3, 0.2, SkillData.Target.ALL_ALLIES, SkillData.Effect.HEAL, false, "Heal every active ally for 20% of their max HP.")
+	var pierce := _skill("pierce", "Pierce", 2, 1.5, SkillData.Target.ENEMY, SkillData.Effect.DAMAGE, true, "A precise thrust for 1.5x damage. Timed: press as the ring closes.")
 
 	_char("kael", "Kael", 140, 18, 14, 9, [bash], Color("#4a7bd1"))
 	_char("mira", "Mira", 95, 16, 8, 12, [mend, light], Color("#e2c044"))

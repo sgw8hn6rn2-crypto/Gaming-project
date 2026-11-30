@@ -38,3 +38,10 @@ func test_party_builder_slots() -> void:
 	assert_eq(p.active[0].data.id, &"kael")
 	assert_eq(p.bench[0].data.id, &"oda")
 	assert_eq(p.bench[1].data.id, &"vey")
+
+
+func test_every_skill_has_a_description() -> void:
+	for id in CHARS:
+		var d: BattlerData = load("res://data/characters/%s.tres" % id)
+		for s in d.skills:
+			assert_true(s.description.length() > 10, "%s needs a description" % s.id)

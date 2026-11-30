@@ -6,6 +6,7 @@
 script = ExtResource("1_g7hh8")
 id = &"rally"
 display_name = "Rally"
+description = "Heal every active ally for 20% of their max HP."
 sp_cost = 3
 power = 0.2
 target = 2

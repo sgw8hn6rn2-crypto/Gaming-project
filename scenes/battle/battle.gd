@@ -81,6 +81,7 @@ func _ready() -> void:
 	_menu.skill_chosen.connect(_on_skill_chosen)
 	_menu.item_chosen.connect(_on_item_chosen)
 	_menu.swap_chosen.connect(_on_swap_chosen)
+	_menu.described.connect(func(text: String) -> void: _message.text = text)
 
 	encounter = GameState.encounter if GameState.encounter else Content.encounter(&"warden")
 	party = GameState.get_party()

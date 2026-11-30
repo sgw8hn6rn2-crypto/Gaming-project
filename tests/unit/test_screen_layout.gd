@@ -132,3 +132,31 @@ func test_battle_holds_controller_for_chain_animation() -> void:
 	b.get_parent().remove_child(b)
 	b.free()
 	GameState.rest()
+
+
+func _menu_battle():
+	var b = _battle()
+	var guard := 0
+	while b.ctrl.phase != BattleController.Phase.PLAYER_CHOOSE and guard < 20:
+		guard += 1
+		if b.ctrl.phase == BattleController.Phase.ENEMY_DEFENSE:
+			b.ctrl.resolve_enemy_hit(0, TimingJudge.Move.DODGE, 0.0, false)
+			b.ctrl.resolve_enemy_hit(1, TimingJudge.Move.DODGE, 0.0, false)
+			b.ctrl.resolve_enemy_hit(2, TimingJudge.Move.DODGE, 0.0, false)
+	return b
+
+
+func test_menu_shows_descriptions_in_dialogue_box() -> void:
+	var b = _menu_battle()
+	assert_eq(b.ctrl.phase, BattleController.Phase.PLAYER_CHOOSE)
+	assert_true(b._message.text.contains("basic attack"), "Attack described: %s" % b._message.text)
+	b._menu._set_mode(b._menu.Mode.SKILL)
+	var skill: SkillData = b.ctrl.actor.data.skills[0]
+	assert_eq(b._message.text, skill.description)
+	b._menu._set_mode(b._menu.Mode.ITEM)
+	assert_true(b._message.text.contains("40%"), "Potion described: %s" % b._message.text)
+	b._menu._move(1)
+	assert_true(b._message.text.contains("knocked-out"), "Revive described: %s" % b._message.text)
+	b.get_parent().remove_child(b)
+	b.free()
+	GameState.rest()

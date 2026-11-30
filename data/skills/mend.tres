@@ -6,6 +6,7 @@
 script = ExtResource("1_5tqje")
 id = &"mend"
 display_name = "Mend"
+description = "Heal one ally for 35% of their max HP."
 sp_cost = 2
 power = 0.35
 target = 1

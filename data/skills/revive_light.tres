@@ -6,6 +6,7 @@
 script = ExtResource("1_0if0n")
 id = &"revive_light"
 display_name = "Revive Light"
+description = "Revive a knocked-out ally with 30% of their max HP."
 sp_cost = 4
 power = 0.3
 target = 3
