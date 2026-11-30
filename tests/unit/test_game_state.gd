@@ -85,3 +85,31 @@ func test_new_game_resets_everything() -> void:
 	assert_eq(fresh.active[0].data.id, &"kael", "party order back to the start")
 	assert_eq(g.loss_assist.losses(&"warden"), 0)
 	g.free()
+
+
+func test_field_leader_defaults_to_front() -> void:
+	var g = _gs()
+	assert_eq(g.field_leader().data.id, &"kael")
+	g.free()
+
+
+func test_cycle_field_leader_skips_knocked_out() -> void:
+	var g = _gs()
+	var p: Party = g.get_party()
+	p.active[1].take_damage(9999)  # mira
+	g.cycle_field_leader()
+	assert_eq(g.field_leader().data.id, &"ren", "skips knocked-out Mira")
+	g.cycle_field_leader()
+	g.cycle_field_leader()
+	assert_eq(g.field_leader().data.id, &"kael", "wraps around")
+	g.free()
+
+
+func test_field_leader_falls_back_when_benched() -> void:
+	var g = _gs()
+	g.cycle_field_leader()  # mira
+	var p: Party = g.get_party()
+	p.begin_turn()
+	p.swap(1, 0)  # mira to the bench
+	assert_eq(g.field_leader().data.id, &"kael")
+	g.free()

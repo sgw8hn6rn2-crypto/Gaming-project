@@ -59,8 +59,7 @@ func _build_collision() -> void:
 func _spawn_player() -> void:
 	player = CharacterBody2D.new()
 	player.set_script(load(PLAYER_SCRIPT))
-	var leader: Battler = GameState.get_party().active[0]
-	player.color = leader.data.color
+	player.color = GameState.field_leader().data.color
 	var at: Vector2 = GameState.player_position
 	player.position = map.spawns("S")[0] if at == Vector2.INF else at
 	add_child(player)
@@ -93,7 +92,7 @@ func _build_hud() -> void:
 	layer.add_child(_message)
 	var help := Label.new()
 	help.add_theme_font_size_override("font_size", 8)
-	help.text = "Arrows move   Z jump   X strike   Up use"
+	help.text = "Arrows move   Z jump   X strike   Up use   C switch character"
 	help.modulate = Color(1, 1, 1, 0.5)
 	help.position = Vector2(4, Screen.H - 12)
 	layer.add_child(help)
@@ -144,7 +143,20 @@ func _near(spot: Vector2) -> bool:
 	return absf(player.position.x - spot.x) <= INTERACT_X and absf(player.position.y - spot.y) <= INTERACT_Y
 
 
+## Cycle which party member walks in the field (and makes first strikes).
+func switch_character() -> void:
+	GameState.cycle_field_leader()
+	var leader: Battler = GameState.field_leader()
+	player.color = leader.data.color
+	player.queue_redraw()
+	show_message(leader.data.display_name)
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("switch_char") and not _encounter_started:
+		get_viewport().set_input_as_handled()
+		switch_character()
+		return
 	if not event.is_action_pressed("ui_up") or _encounter_started:
 		return
 	# Mark the press handled before acting: changing scenes removes this node

@@ -408,3 +408,11 @@ func test_dodge_on_party_wide_is_not_chain() -> void:
 	c.resolve_enemy_hit(0, M.DODGE, 0.0, false)
 	assert_eq(hits.size(), 0)
 	assert_eq(c.boss.hp, 600)
+
+
+func test_first_strike_uses_given_striker() -> void:
+	var p := _party()
+	p.active[2].data.atk = 30
+	var b := _boss()
+	var c := BattleController.new(p, b, [_attack()], 1, -1, BattleController.Advantage.PARTY, {}, p.active[2])
+	assert_eq(c.opening_damage, DamageCalc.damage(30, 1.0, 1.0, 10))

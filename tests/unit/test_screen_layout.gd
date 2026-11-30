@@ -160,3 +160,18 @@ func test_menu_shows_descriptions_in_dialogue_box() -> void:
 	b.get_parent().remove_child(b)
 	b.free()
 	GameState.rest()
+
+
+func test_first_strike_intro_uses_field_leader() -> void:
+	GameState.new_game()
+	GameState.cycle_field_leader()  # mira
+	GameState.start_encounter(Content.encounter(&"shade"), &"e0", BattleController.Advantage.PARTY, Vector2.ZERO)
+	var root: Window = (Engine.get_main_loop() as SceneTree).root
+	var b = load("res://scenes/battle/battle.tscn").instantiate()
+	root.add_child(b)
+	assert_eq(b._intro.sprite_data.id, &"mira")
+	var mira: Battler = GameState.field_leader()
+	assert_eq(b.ctrl.opening_damage, DamageCalc.damage(mira.data.atk, 1.0, 1.0, b.boss.data.def))
+	b.get_parent().remove_child(b)
+	b.free()
+	GameState.new_game()

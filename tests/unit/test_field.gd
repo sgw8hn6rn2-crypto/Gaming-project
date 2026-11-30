@@ -89,3 +89,15 @@ func test_touched_by_enemy_gives_enemy_advantage() -> void:
 	assert_eq(GameState.advantage, BattleController.Advantage.ENEMY)
 	_free(f)
 	GameState.rest()
+
+
+func test_switch_character_changes_walker() -> void:
+	GameState.new_game()
+	var f = _field()
+	var before: Color = f.player.color
+	f.switch_character()
+	assert_eq(GameState.field_leader().data.id, &"mira")
+	assert_eq(f.player.color, GameState.field_leader().data.color)
+	assert_true(f.player.color != before)
+	_free(f)
+	GameState.new_game()

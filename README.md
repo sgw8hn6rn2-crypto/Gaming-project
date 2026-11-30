@@ -21,6 +21,7 @@ Design: `docs/superpowers/specs/2026-11-25-core-game-design.md` (combat) and `do
 | Jump (hold for higher) | Z or Space | A |
 | Strike (first strike on enemies) | X | X |
 | Use save point / enter boss door | Up | D-pad up |
+| Switch which character walks (and makes first strikes) | C | Y |
 
 ### Battle
 
@@ -36,7 +37,7 @@ Design: `docs/superpowers/specs/2026-11-25-core-game-design.md` (combat) and `do
 ## How exploring works
 
 - **Enemies** roam the area and start a battle on contact.
-  - **Strike it first** (X): **FIRST STRIKE!** Your front character's normal attack lands before the battle, and your party starts with half-full turn gauges. The opening hit never finishes the enemy.
+  - **Strike it first** (X): **FIRST STRIKE!** The walking character's normal attack lands before the battle, and your party starts with half-full turn gauges. The opening hit never finishes the enemy.
   - **Get touched first** (including walking into it without striking): **AMBUSHED!** The enemy takes the first turn.
 - **HP and SP carry over** between battles. Knocked-out characters stay down. SP is kept when you rest and only resets on a new game.
 - **The save point** (the blue crystal, press Up) fully heals the party and refills items, but **every enemy comes back**.

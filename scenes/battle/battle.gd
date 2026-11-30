@@ -89,7 +89,8 @@ func _ready() -> void:
 	boss = Battler.new(encounter.enemy)
 	var start_hp: int = GameState.pending_boss_start_hp if encounter.is_boss else -1
 	GameState.pending_boss_start_hp = -1
-	ctrl = BattleController.new(party, boss, encounter.attacks, randi(), start_hp, GameState.advantage, GameState.items)
+	var striker: Battler = GameState.field_leader()
+	ctrl = BattleController.new(party, boss, encounter.attacks, randi(), start_hp, GameState.advantage, GameState.items, striker)
 	ctrl.phase_changed.connect(_on_phase_changed)
 	ctrl.actor_changed.connect(func(_a: Battler) -> void: _refresh())
 	ctrl.damage_dealt.connect(_on_damage)
@@ -106,7 +107,7 @@ func _ready() -> void:
 		_intro.finished.connect(_begin, CONNECT_ONE_SHOT)
 		match GameState.advantage:
 			BattleController.Advantage.PARTY:
-				_intro.play("first_strike", party.active[0].data, "FIRST STRIKE!")
+				_intro.play("first_strike", striker.data, "FIRST STRIKE!")
 			BattleController.Advantage.ENEMY:
 				_intro.play("ambush", boss.data, "AMBUSH!")
 			_:

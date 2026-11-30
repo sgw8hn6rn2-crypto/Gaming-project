@@ -60,7 +60,7 @@ var _awaiting_resume := false
 var _resolved_hits: Dictionary = {}
 
 
-func _init(p: Party, b: Battler, attacks: Array[BossAttack], seed_value: int, boss_start_hp: int = -1, advantage: int = Advantage.NONE, shared_items: Dictionary = {}) -> void:
+func _init(p: Party, b: Battler, attacks: Array[BossAttack], seed_value: int, boss_start_hp: int = -1, advantage: int = Advantage.NONE, shared_items: Dictionary = {}, striker: Battler = null) -> void:
 	party = p
 	items = shared_items if not shared_items.is_empty() else DEFAULT_ITEMS.duplicate()
 	boss = b
@@ -71,7 +71,7 @@ func _init(p: Party, b: Battler, attacks: Array[BossAttack], seed_value: int, bo
 		Advantage.PARTY:
 			for m in party.active:
 				m.gauge = Tuning.GAUGE_FULL * 0.5
-			_apply_first_strike()
+			_apply_first_strike(striker)
 		Advantage.ENEMY:
 			boss.gauge = Tuning.GAUGE_FULL
 	var order: Array[Battler] = party.active.duplicate()
@@ -79,14 +79,15 @@ func _init(p: Party, b: Battler, attacks: Array[BossAttack], seed_value: int, bo
 	timeline = TurnTimeline.new(order)
 
 
-## The front living character's normal attack lands before the battle. It
-## never finishes the enemy, so there is always a fight.
-func _apply_first_strike() -> void:
-	var striker: Battler = null
-	for m in party.active:
-		if not m.is_ko():
-			striker = m
-			break
+## The striker's (default: front living character's) normal attack lands
+## before the battle. It never finishes the enemy, so there is always a fight.
+func _apply_first_strike(striker: Battler) -> void:
+	if striker == null or striker.is_ko():
+		striker = null
+		for m in party.active:
+			if not m.is_ko():
+				striker = m
+				break
 	if striker == null:
 		return
 	var dmg := DamageCalc.damage(striker.data.atk, 1.0, 1.0, boss.data.def)
