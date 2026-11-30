@@ -144,13 +144,14 @@ func _near(spot: Vector2) -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_up") or _encounter_started:
 		return
+	# Mark the press handled before acting: changing scenes removes this node
+	# from the tree, after which get_viewport() is null.
 	if _near(map.spawns("S")[0]):
+		get_viewport().set_input_as_handled()
 		use_save_point()
 	elif _near(map.spawns("B")[0]):
+		get_viewport().set_input_as_handled()
 		enter_boss_door()
-	else:
-		return
-	get_viewport().set_input_as_handled()
 
 
 # --- Frame updates ----------------------------------------------------------

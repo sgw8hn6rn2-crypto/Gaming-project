@@ -58,7 +58,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_down"):
 		cursor = wrapi(cursor + 1, 0, options.size())
 	elif event.is_action_pressed("action") or event.is_action_pressed("ui_accept"):
+		# Handled before the scene change, which removes this node from the tree.
+		get_viewport().set_input_as_handled()
 		_choose(options[cursor])
+		return
 	else:
 		return
 	get_viewport().set_input_as_handled()
