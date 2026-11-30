@@ -3,7 +3,7 @@ extends SceneTree
 ## on any script/engine error or a scenario that does not reach its goal.
 ## Run with ./tools/run_tests.sh (after the unit tests).
 
-const TIMEOUT := 20.0
+const TIMEOUT := 45.0
 const FIELD := "res://scenes/field/field.tscn"
 
 var _errors

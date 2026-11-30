@@ -21,6 +21,7 @@ func test_ui_scripts_parse() -> void:
 func test_enemy_turn_frame_runs_without_errors() -> void:
 	var root: Window = (Engine.get_main_loop() as SceneTree).root
 	var b = load("res://scenes/battle/battle.tscn").instantiate()
+	b.play_intro = false
 	root.add_child(b)
 	assert_true(b.is_inside_tree(), "inside tree")
 	assert_true(b.ctrl != null, "_ready ran")
@@ -44,6 +45,7 @@ func _scene_in_enemy_turn(attack: BossAttack):
 	GameState.rest()
 	var root: Window = (Engine.get_main_loop() as SceneTree).root
 	var b = load("res://scenes/battle/battle.tscn").instantiate()
+	b.play_intro = false
 	root.add_child(b)
 	var only: Array[BossAttack] = [attack]
 	b.ctrl.brain = BossBrain.new(only, 1)
@@ -127,6 +129,7 @@ func _battle_with(enc_id: StringName):
 	GameState.start_encounter(Content.encounter(enc_id), &"e0", BattleController.Advantage.NONE, Vector2(100, 100))
 	var root: Window = (Engine.get_main_loop() as SceneTree).root
 	var b = load("res://scenes/battle/battle.tscn").instantiate()
+	b.play_intro = false
 	root.add_child(b)
 	return b
 
@@ -146,6 +149,7 @@ func test_battle_uses_persistent_party_hp() -> void:
 	GameState.start_encounter(Content.encounter(&"shade"), &"e0", BattleController.Advantage.NONE, Vector2.ZERO)
 	var root: Window = (Engine.get_main_loop() as SceneTree).root
 	var b = load("res://scenes/battle/battle.tscn").instantiate()
+	b.play_intro = false
 	root.add_child(b)
 	assert_eq(b.party.active[0].hp, m.data.max_hp - 30)
 	_free_scene(b)
@@ -157,6 +161,7 @@ func test_battle_first_strike_from_field() -> void:
 	GameState.start_encounter(Content.encounter(&"shade"), &"e0", BattleController.Advantage.PARTY, Vector2.ZERO)
 	var root: Window = (Engine.get_main_loop() as SceneTree).root
 	var b = load("res://scenes/battle/battle.tscn").instantiate()
+	b.play_intro = false
 	root.add_child(b)
 	assert_true(b.ctrl.actor != b.boss)
 	# The party's half-full gauges reach 100 in about half the ticks, so the
