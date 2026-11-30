@@ -33,7 +33,7 @@ func _ready() -> void:
 	camera.limit_left = 0
 	camera.limit_top = 0
 	camera.limit_right = map.width_px()
-	camera.limit_bottom = 180
+	camera.limit_bottom = map.height_px()
 	add_child(camera)
 	camera.position = player.position
 	camera.make_current()
@@ -88,14 +88,14 @@ func _build_hud() -> void:
 	_message = Label.new()
 	_message.add_theme_font_size_override("font_size", 8)
 	_message.position = Vector2(0, 8)
-	_message.size = Vector2(320, 12)
+	_message.size = Vector2(Screen.W, 12)
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	layer.add_child(_message)
 	var help := Label.new()
 	help.add_theme_font_size_override("font_size", 8)
 	help.text = "Arrows move   Z jump   X strike   Up use"
 	help.modulate = Color(1, 1, 1, 0.5)
-	help.position = Vector2(4, 168)
+	help.position = Vector2(4, Screen.H - 12)
 	layer.add_child(help)
 
 
@@ -174,19 +174,19 @@ func _process(delta: float) -> void:
 func _camera_left() -> float:
 	if camera == null:
 		return 0.0
-	return clampf(camera.position.x - 160.0, 0.0, maxf(map.width_px() - 320.0, 0.0))
+	return clampf(camera.position.x - Screen.W / 2.0, 0.0, maxf(map.width_px() - Screen.W, 0.0))
 
 
 func _draw() -> void:
 	var left := _camera_left()
 	# Sky and two parallax skyline layers (far moves slower than near).
-	draw_rect(Rect2(left, 0, 320, 180), Color("#0f0f22"))
-	draw_circle(Vector2(left + 260, 36), 10, Color("#e8e4c9"))
-	_draw_skyline(left, 0.2, Color("#181834"), 70.0, 11)
-	_draw_skyline(left, 0.5, Color("#22223f"), 45.0, 23)
+	draw_rect(Rect2(left, 0, Screen.W, map.height_px()), Color("#0f0f22"))
+	draw_circle(Vector2(left + Screen.W - 80, 40), 12, Color("#e8e4c9"))
+	_draw_skyline(left, 0.2, Color("#181834"), 110.0, 11)
+	_draw_skyline(left, 0.5, Color("#22223f"), 70.0, 23)
 	# Tiles in view only.
 	var c0 := maxi(int(left / LevelMap.TILE) - 1, 0)
-	var c1 := mini(int((left + 320) / LevelMap.TILE) + 1, map.cols() - 1)
+	var c1 := mini(int((left + Screen.W) / LevelMap.TILE) + 1, map.cols() - 1)
 	for cy in map.rows.size():
 		for cx in range(c0, c1 + 1):
 			if not map.is_solid(cx, cy):
@@ -218,9 +218,10 @@ func _draw_skyline(left: float, factor: float, col: Color, max_h: float, seed_va
 	for rep in range(-1, 3):
 		for b in blocks:
 			var bx: float = offset + fposmod(b[0] - left * factor, pattern) + rep * pattern - pattern
-			if bx + b[1] < left - 10 or bx > left + 330:
+			if bx + b[1] < left - 10 or bx > left + Screen.W + 10:
 				continue
-			draw_rect(Rect2(bx, 150 - b[2], b[1], b[2] + 30), col)
+			var base := map.height_px() - 32.0
+			draw_rect(Rect2(bx, base - b[2], b[1], b[2] + 32), col)
 
 
 func _draw_save_point(at: Vector2) -> void:

@@ -82,15 +82,15 @@ func _choose(o: LossAssist.Option) -> void:
 
 func _draw() -> void:
 	var font := get_theme_default_font()
-	draw_rect(Rect2(0, 0, 320, 180), Color("#120c14"))
+	draw_rect(Rect2(Vector2.ZERO, Screen.SIZE), Color("#120c14"))
 	var n := GameState.loss_assist.losses(_boss_id)
-	draw_string(font, Vector2(0, 40), "DEFEATED", HORIZONTAL_ALIGNMENT_CENTER, 320, 16, Color("#ef5350"))
+	draw_string(font, Vector2(0, 70), "DEFEATED", HORIZONTAL_ALIGNMENT_CENTER, Screen.W, 24, Color("#ef5350"))
 	if _is_boss:
-		draw_string(font, Vector2(0, 56), "Losses to this boss: %d" % n, HORIZONTAL_ALIGNMENT_CENTER, 320, 8, Color(0.7, 0.7, 0.75))
+		draw_string(font, Vector2(0, 90), "Losses to this boss: %d" % n, HORIZONTAL_ALIGNMENT_CENTER, Screen.W, 8, Color(0.7, 0.7, 0.75))
 	for i in labels.size():
-		var y := 84.0 + i * 14.0
+		var y := 124.0 + i * 16.0
 		var col := Color.YELLOW if i == cursor else Color.WHITE
 		if i == cursor:
-			draw_string(font, Vector2(44, y), ">", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
-		draw_string(font, Vector2(54, y), labels[i], HORIZONTAL_ALIGNMENT_LEFT, 240, 8, col)
-	draw_string(font, Vector2(0, 170), "Your party returns fully healed.", HORIZONTAL_ALIGNMENT_CENTER, 320, 8, Color(0.55, 0.55, 0.6))
+			draw_string(font, Vector2(Screen.W / 2.0 - 116, y), ">", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
+		draw_string(font, Vector2(Screen.W / 2.0 - 106, y), labels[i], HORIZONTAL_ALIGNMENT_LEFT, 240, 8, col)
+	draw_string(font, Vector2(0, Screen.H - 20), "Your party returns fully healed.", HORIZONTAL_ALIGNMENT_CENTER, Screen.W, 8, Color(0.55, 0.55, 0.6))

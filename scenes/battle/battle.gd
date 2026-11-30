@@ -17,10 +17,15 @@ const DEFEAT_SCENE := "res://scenes/defeat/defeat.tscn"
 
 enum Mode { NONE, ATTACK_TIMING, DEFENSE, ENDED }
 
-const BOSS_RECT := Rect2(40, 30, 56, 66)
-const SLOT_ORIGIN := Vector2(164, 54)
-const SLOT_SIZE := Vector2(20, 28)
-const SLOT_STEP := 37.0
+# Layout at 480x270: boss on the left, party on the right, a wide gap between.
+const FLOOR_Y := 132.0
+const BOSS_RECT := Rect2(50, 48, 72, 84)
+const SLOT_ORIGIN := Vector2(300, 100)
+const SLOT_SIZE := Vector2(22, 32)
+const SLOT_STEP := 42.0
+## The acting character moves to this spot in front of (left of) the line.
+const FRONT_X := 252.0
+const STEP_SPEED := 6.0  # full step in about 1/6 s
 
 var ctrl: BattleController
 var encounter: Encounter
@@ -34,6 +39,7 @@ var _defense: DefenseInput
 var _hit_sampled: Array[bool] = []
 var _hit_resolved: Array[bool] = []
 var _flash: Dictionary = {}  # Battler -> seconds left
+var _step: Dictionary = {}   # Battler -> 0 (in line) .. 1 (stepped forward)
 var _boss_offset := Vector2.ZERO
 var _debug_preset := 0
 var _victory_wait := false
@@ -51,13 +57,13 @@ func _ready() -> void:
 	t.default_font_size = 8
 	theme = t
 
-	_timeline = _add_ui("res://scenes/battle/ui/timeline_bar.gd", Rect2(0, 0, 320, 14))
-	_panel = _add_ui("res://scenes/battle/ui/party_panel.gd", Rect2(126, 118, 192, 60))
-	_menu = _add_ui("res://scenes/battle/ui/action_menu.gd", Rect2(2, 118, 120, 60))
-	_prompt = _add_ui("res://scenes/battle/ui/timing_prompt.gd", Rect2(0, 0, 320, 180))
+	_timeline = _add_ui("res://scenes/battle/ui/timeline_bar.gd", Rect2(0, 0, Screen.W, 14))
+	_panel = _add_ui("res://scenes/battle/ui/party_panel.gd", Rect2(190, 184, 286, 82))
+	_menu = _add_ui("res://scenes/battle/ui/action_menu.gd", Rect2(4, 184, 180, 82))
+	_prompt = _add_ui("res://scenes/battle/ui/timing_prompt.gd", Rect2(Vector2.ZERO, Screen.SIZE))
 	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_message = _add_label(Rect2(130, 100, 188, 12), HORIZONTAL_ALIGNMENT_CENTER)
-	_hint = _add_label(Rect2(0, 16, 316, 10), HORIZONTAL_ALIGNMENT_RIGHT)
+	_message = _add_label(Rect2(130, 164, 340, 12), HORIZONTAL_ALIGNMENT_CENTER)
+	_hint = _add_label(Rect2(0, 16, Screen.W - 4, 10), HORIZONTAL_ALIGNMENT_RIGHT)
 	_hint.modulate = Color(1, 1, 1, 0.6)
 	_menu.hide()
 	_menu.attack_chosen.connect(func() -> void: ctrl.choose_attack())
@@ -214,7 +220,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_debug_preset = (_debug_preset + 1) % DEBUG_LOSS_PRESETS.size()
 		var n: int = DEBUG_LOSS_PRESETS[_debug_preset]
 		GameState.loss_assist.debug_set_losses(encounter.id, n)
-		_float_text(Vector2(160, 24), "DEBUG: Warden losses = %d" % n, Color.ORANGE)
+		_float_text(Vector2(Screen.W / 2.0, 24), "DEBUG: %s losses = %d" % [encounter.id, n], Color.ORANGE)
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_released("block"):
@@ -259,6 +265,7 @@ func _move_for(event: InputEvent) -> int:
 
 
 func _process(delta: float) -> void:
+	_update_steps(delta)
 	for b in _flash.keys():
 		_flash[b] -= delta
 		if _flash[b] <= 0.0:
@@ -319,7 +326,7 @@ func _process_defense(now: float) -> void:
 	for t in ctrl.pending_targets:
 		var i := party.active.find(t)
 		if i >= 0 and not (t as Battler).is_ko():
-			_prompt.square_centers.append(_slot_rect(i).get_center())
+			_prompt.square_centers.append(_drawn_slot_rect(i).get_center())
 	# Wind-up: lean back as the next hit approaches, then lunge.
 	if is_inf(next_hit):
 		_boss_offset = Vector2(10, 0)
@@ -334,14 +341,31 @@ func _slot_rect(i: int) -> Rect2:
 	return Rect2(SLOT_ORIGIN + Vector2(i * SLOT_STEP, 0), SLOT_SIZE)
 
 
+## Slot rect including the acting character's move to the front spot.
+func _drawn_slot_rect(i: int) -> Rect2:
+	var r := _slot_rect(i)
+	var k: float = _step.get(party.active[i], 0.0)
+	return Rect2(Vector2(lerpf(r.position.x, FRONT_X, k), r.position.y), r.size)
+
+
+## The character whose turn it is steps forward; everyone else steps back.
+func _update_steps(delta: float) -> void:
+	if ctrl == null:
+		return
+	var player_turn := ctrl.phase == BattleController.Phase.PLAYER_CHOOSE or ctrl.phase == BattleController.Phase.PLAYER_TIMING
+	for b in party.all_members():
+		var target := 1.0 if (player_turn and b == ctrl.actor) else 0.0
+		_step[b] = move_toward(_step.get(b, 0.0), target, STEP_SPEED * delta)
+
+
 func _anchor_for(b: Battler) -> Vector2:
 	if b == boss:
 		return BOSS_RECT.get_center() + Vector2(0, -30)
 	var i := party.active.find(b)
 	if i >= 0:
-		var r := _slot_rect(i)
+		var r := _drawn_slot_rect(i)
 		return Vector2(r.get_center().x, r.position.y - 4)
-	return Vector2(250, 112)
+	return Vector2(330, 190)
 
 
 func _refresh() -> void:
@@ -354,8 +378,8 @@ func _refresh() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 320, 180), Color("#1b1b26"))
-	draw_rect(Rect2(0, 96, 320, 22), Color("#24243a"))
+	draw_rect(Rect2(Vector2.ZERO, Screen.SIZE), Color("#1b1b26"))
+	draw_rect(Rect2(0, FLOOR_Y, Screen.W, 26), Color("#24243a"))
 	if ctrl == null:
 		return
 	var font := get_theme_default_font()
@@ -368,15 +392,16 @@ func _draw() -> void:
 		draw_rect(br, bcol)
 		draw_rect(Rect2(br.position + Vector2(10, 14), Vector2(8, 6)), Color("#ff5252"))
 		draw_rect(Rect2(br.position + Vector2(36, 14), Vector2(8, 6)), Color("#ff5252"))
-	draw_string(font, Vector2(BOSS_RECT.position.x, 26), boss.data.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color.WHITE)
+	draw_string(font, Vector2(BOSS_RECT.position.x, BOSS_RECT.position.y - 6), boss.data.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color.WHITE)
 	var pct := float(boss.hp) / boss.data.max_hp
-	draw_rect(Rect2(BOSS_RECT.position.x, 98, BOSS_RECT.size.x, 4), Color(0.2, 0.2, 0.2))
-	draw_rect(Rect2(BOSS_RECT.position.x, 98, BOSS_RECT.size.x * pct, 4), Color("#ef5350"))
-	draw_string(font, Vector2(BOSS_RECT.end.x + 4, 103), "%d/%d" % [boss.hp, boss.data.max_hp], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.8, 0.8, 0.8))
+	var hp_y := FLOOR_Y + 6
+	draw_rect(Rect2(BOSS_RECT.position.x, hp_y, BOSS_RECT.size.x, 4), Color(0.2, 0.2, 0.2))
+	draw_rect(Rect2(BOSS_RECT.position.x, hp_y, BOSS_RECT.size.x * pct, 4), Color("#ef5350"))
+	draw_string(font, Vector2(BOSS_RECT.end.x + 4, hp_y + 5), "%d/%d" % [boss.hp, boss.data.max_hp], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.8, 0.8, 0.8))
 	# Party
 	for i in party.active.size():
 		var b := party.active[i]
-		var r := _slot_rect(i)
+		var r := _drawn_slot_rect(i)
 		var col := b.data.color
 		if b.is_ko():
 			col = Color(0.3, 0.3, 0.3)
@@ -390,7 +415,7 @@ func _draw() -> void:
 			var blink := int(Time.get_ticks_msec() / 120) % 2 == 0
 			if blink:
 				draw_rect(r.grow(3), Color("#ff5252"), false, 1.0)
-		draw_string(font, Vector2(r.position.x - 6, 92), b.data.display_name, HORIZONTAL_ALIGNMENT_CENTER, 32, 8, Color.WHITE)
+		draw_string(font, Vector2(r.position.x - 6, FLOOR_Y + 12), b.data.display_name, HORIZONTAL_ALIGNMENT_CENTER, 32, 8, Color.WHITE)
 
 
 func _float_text(pos: Vector2, text: String, col: Color) -> void:

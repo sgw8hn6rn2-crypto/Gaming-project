@@ -20,7 +20,7 @@ func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	for i in 60:
-		_stars.append(Vector3(rng.randf_range(0, 320), rng.randf_range(0, 120), rng.randf_range(0.2, 1.0)))
+		_stars.append(Vector3(rng.randf_range(0, Screen.W), rng.randf_range(0, Screen.H * 0.66), rng.randf_range(0.2, 1.0)))
 
 
 func accepts_input() -> bool:
@@ -58,28 +58,28 @@ func start_game() -> void:
 
 func _draw() -> void:
 	var font := get_theme_default_font()
-	draw_rect(Rect2(0, 0, 320, 180), Color("#0b0b1a"))
+	draw_rect(Rect2(Vector2.ZERO, Screen.SIZE), Color("#0b0b1a"))
 	for s in _stars:
-		var x := fposmod(s.x - _t * 6.0 * s.z, 320.0)
+		var x := fposmod(s.x - _t * 6.0 * s.z, float(Screen.W))
 		var a := 0.4 + 0.6 * s.z
 		draw_rect(Rect2(x, s.y, 1, 1), Color(1, 1, 1, a))
 	# Moon and skyline silhouettes
-	draw_circle(Vector2(250, 40), 14, Color("#e8e4c9"))
-	draw_circle(Vector2(256, 36), 13, Color("#0b0b1a"))
+	draw_circle(Vector2(380, 56), 18, Color("#e8e4c9"))
+	draw_circle(Vector2(388, 51), 17, Color("#0b0b1a"))
 	var x := 0.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
-	while x < 320:
+	while x < Screen.W:
 		var w := rng.randf_range(14, 34)
-		var h := rng.randf_range(20, 60)
-		draw_rect(Rect2(x, 180 - h - 30, w, h), Color("#15152a"))
+		var h := rng.randf_range(30, 90)
+		draw_rect(Rect2(x, Screen.H - h - 40, w, h), Color("#15152a"))
 		x += w + 2
-	draw_rect(Rect2(0, 150, 320, 30), Color("#101020"))
-	draw_string(font, Vector2(0, 62), "UNTITLED RPG", HORIZONTAL_ALIGNMENT_CENTER, 320, 24, Color("#f2e6b8"))
-	draw_string(font, Vector2(0, 76), "a 16-bit turn-based adventure", HORIZONTAL_ALIGNMENT_CENTER, 320, 8, Color(0.7, 0.7, 0.8))
+	draw_rect(Rect2(0, Screen.H - 40, Screen.W, 40), Color("#101020"))
+	draw_string(font, Vector2(0, 96), "UNTITLED RPG", HORIZONTAL_ALIGNMENT_CENTER, Screen.W, 32, Color("#f2e6b8"))
+	draw_string(font, Vector2(0, 114), "a 16-bit turn-based adventure", HORIZONTAL_ALIGNMENT_CENTER, Screen.W, 8, Color(0.7, 0.7, 0.8))
 	for i in options.size():
-		var y := 108.0 + i * 14.0
+		var y := 160.0 + i * 16.0
 		var col := Color.YELLOW if i == cursor else Color.WHITE
 		if i == cursor:
-			draw_string(font, Vector2(132, y), ">", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
-		draw_string(font, Vector2(142, y), options[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
+			draw_string(font, Vector2(Screen.W / 2.0 - 28, y), ">", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
+		draw_string(font, Vector2(Screen.W / 2.0 - 18, y), options[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
