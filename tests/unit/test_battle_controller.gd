@@ -344,3 +344,14 @@ func test_enemy_advantage_enemy_acts_first() -> void:
 	c2.start()
 	assert_eq(c2.actor, c2.boss)
 	assert_eq(c2.opening_damage, 0)
+
+
+func test_idle_until_started() -> void:
+	var c := BattleController.new(_party(), _boss(), [_attack()], 1)
+	assert_eq(c.phase, BattleController.Phase.STARTING)
+	c.choose_attack()
+	c.resolve_player_timing(0.0)
+	assert_eq(c.phase, BattleController.Phase.STARTING, "commands before start are ignored")
+	assert_eq(c.boss.hp, 600)
+	c.start()
+	assert_eq(c.phase, BattleController.Phase.PLAYER_CHOOSE)

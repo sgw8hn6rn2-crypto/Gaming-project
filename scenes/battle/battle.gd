@@ -18,9 +18,12 @@ const DEFEAT_SCENE := "res://scenes/defeat/defeat.tscn"
 enum Mode { NONE, ATTACK_TIMING, DEFENSE, ENDED }
 
 # Layout at 480x270: boss on the left, party on the right, a wide gap between.
-const FLOOR_Y := 132.0
-const BOSS_RECT := Rect2(50, 48, 72, 84)
-const SLOT_ORIGIN := Vector2(300, 100)
+const FLOOR_Y := 112.0
+const FLOOR_H := 26.0
+const BOSS_RECT := Rect2(50, 28, 72, 84)
+const SLOT_ORIGIN := Vector2(300, 80)
+## Box between the stage and the HP/menu panels where battle dialogue shows.
+const DIALOGUE_RECT := Rect2(4, 144, 472, 32)
 const SLOT_SIZE := Vector2(22, 32)
 const SLOT_STEP := 42.0
 ## The acting character moves to this spot in front of (left of) the line.
@@ -29,6 +32,9 @@ const STEP_SPEED := 420.0  # pixels per second when moving between spots
 
 var ctrl: BattleController
 var encounter: Encounter
+## Tests turn this off to start the battle immediately.
+var play_intro := true
+var _intro
 var party: Party
 var boss: Battler
 
@@ -62,7 +68,8 @@ func _ready() -> void:
 	_menu = _add_ui("res://scenes/battle/ui/action_menu.gd", Rect2(4, 184, 180, 82))
 	_prompt = _add_ui("res://scenes/battle/ui/timing_prompt.gd", Rect2(Vector2.ZERO, Screen.SIZE))
 	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_message = _add_label(Rect2(130, 164, 340, 12), HORIZONTAL_ALIGNMENT_CENTER)
+	_message = _add_label(Rect2(DIALOGUE_RECT.position + Vector2(6, 4), Vector2(DIALOGUE_RECT.size.x - 12, 24)), HORIZONTAL_ALIGNMENT_CENTER)
+	_message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_hint = _add_label(Rect2(0, 16, Screen.W - 4, 10), HORIZONTAL_ALIGNMENT_RIGHT)
 	_hint.modulate = Color(1, 1, 1, 0.6)
 	_menu.hide()
@@ -86,6 +93,23 @@ func _ready() -> void:
 	ctrl.swapped.connect(func(_o: Battler, _i: Battler) -> void: _refresh())
 	ctrl.battle_ended.connect(_on_battle_ended)
 	_debug_preset = DEBUG_LOSS_PRESETS.find(GameState.loss_assist.losses(encounter.id))
+	_refresh()
+	if play_intro:
+		_intro = _add_ui("res://scenes/battle/ui/intro_comic.gd", Rect2(Vector2.ZERO, Screen.SIZE))
+		_intro.finished.connect(_begin)
+		match GameState.advantage:
+			BattleController.Advantage.PARTY:
+				_intro.play("first_strike", party.active[0].data, "FIRST STRIKE!")
+			BattleController.Advantage.ENEMY:
+				_intro.play("ambush", boss.data, "AMBUSH!")
+			_:
+				_intro.play("battle", boss.data, boss.data.display_name.to_upper())
+	else:
+		_begin()
+
+
+## Starts the turn order once the intro (if any) is over.
+func _begin() -> void:
 	ctrl.start()
 	if ctrl.opening_damage > 0:
 		_float_text(_anchor_for(boss), "FIRST STRIKE! %d" % ctrl.opening_damage, Color.YELLOW)
@@ -398,7 +422,9 @@ func _refresh() -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, Screen.SIZE), Color("#1b1b26"))
-	draw_rect(Rect2(0, FLOOR_Y, Screen.W, 26), Color("#24243a"))
+	draw_rect(Rect2(0, FLOOR_Y, Screen.W, FLOOR_H), Color("#24243a"))
+	draw_rect(DIALOGUE_RECT, Color("#11111c"))
+	draw_rect(DIALOGUE_RECT, Color(0.6, 0.6, 0.7), false, 1.0)
 	if ctrl == null:
 		return
 	var font := get_theme_default_font()

@@ -3,7 +3,8 @@ extends RefCounted
 ## The fight's state machine. Has no nodes: the view measures button timing
 ## and passes press deltas in seconds (INF = no press).
 
-enum Phase { PLAYER_CHOOSE, PLAYER_TIMING, ENEMY_DEFENSE, VICTORY, DEFEAT }
+## STARTING: before start() (for example while the battle intro plays).
+enum Phase { PLAYER_CHOOSE, PLAYER_TIMING, ENEMY_DEFENSE, VICTORY, DEFEAT, STARTING }
 ## Who got the jump in the field. PARTY: struck the enemy first (opening
 ## damage and half-full gauges). ENEMY: the enemy ran into the party (it acts
 ## first).
@@ -35,7 +36,7 @@ var party: Party
 var boss: Battler
 var brain: BossBrain
 var timeline: TurnTimeline
-var phase: Phase = Phase.PLAYER_CHOOSE
+var phase: Phase = Phase.STARTING
 var actor: Battler
 var pending_attack: BossAttack
 var pending_targets: Array = []

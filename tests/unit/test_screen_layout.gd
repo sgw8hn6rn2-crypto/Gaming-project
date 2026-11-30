@@ -17,6 +17,7 @@ func _battle():
 	GameState.rest()
 	var root: Window = (Engine.get_main_loop() as SceneTree).root
 	var b = load("res://scenes/battle/battle.tscn").instantiate()
+	b.play_intro = false
 	root.add_child(b)
 	return b
 
@@ -67,6 +68,59 @@ func test_others_close_the_gap_and_return() -> void:
 	b._process(1.0)
 	for i in b.party.active.size():
 		assert_almost(b._drawn_slot_rect(i).position.x, b._slot_rect(i).position.x, 0.5, "member %d home" % i)
+	b.get_parent().remove_child(b)
+	b.free()
+	GameState.rest()
+
+
+func test_dialogue_box_between_stage_and_panels() -> void:
+	var b = _battle()
+	var stage_bottom: float = b.FLOOR_Y + b.FLOOR_H
+	var box: Rect2 = b.DIALOGUE_RECT
+	assert_true(box.position.y >= stage_bottom + 4.0, "box below stage")
+	assert_true(box.end.y <= b._panel.position.y - 4.0, "box above panels")
+	assert_true(box.size.y >= 24.0, "box tall enough for a line of dialogue")
+	assert_true(box.encloses(Rect2(b._message.position, b._message.size)), "message inside box: %s vs %s" % [Rect2(b._message.position, b._message.size), box])
+	b.get_parent().remove_child(b)
+	b.free()
+	GameState.rest()
+
+
+func _intro_battle(adv: int, enc := &"shade"):
+	GameState.rest()
+	GameState.start_encounter(Content.encounter(enc), &"e0", adv, Vector2.ZERO)
+	var root: Window = (Engine.get_main_loop() as SceneTree).root
+	var b = load("res://scenes/battle/battle.tscn").instantiate()
+	root.add_child(b)
+	return b
+
+
+func test_first_strike_intro_shows_character_then_starts() -> void:
+	var b = _intro_battle(BattleController.Advantage.PARTY)
+	assert_true(b.ctrl.actor == null, "battle waits for the intro")
+	assert_eq(b._intro.kind, "first_strike")
+	assert_eq(b._intro.sprite_data, b.party.active[0].data)
+	b._intro._process(3.0)
+	assert_true(b.ctrl.actor != null, "battle started after the intro")
+	b.get_parent().remove_child(b)
+	b.free()
+	GameState.rest()
+
+
+func test_ambush_intro_shows_enemy() -> void:
+	var b = _intro_battle(BattleController.Advantage.ENEMY)
+	assert_eq(b._intro.kind, "ambush")
+	assert_eq(b._intro.sprite_data, b.boss.data)
+	b._intro._process(3.0)
+	assert_eq(b.ctrl.actor, b.boss, "ambush: enemy acts first")
+	b.get_parent().remove_child(b)
+	b.free()
+	GameState.rest()
+
+
+func test_boss_intro_is_plain() -> void:
+	var b = _intro_battle(BattleController.Advantage.NONE, &"warden")
+	assert_eq(b._intro.kind, "battle")
 	b.get_parent().remove_child(b)
 	b.free()
 	GameState.rest()
