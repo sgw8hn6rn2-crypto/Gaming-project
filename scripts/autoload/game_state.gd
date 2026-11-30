@@ -18,7 +18,8 @@ var player_position := Vector2.INF
 
 var encounter: Encounter
 var encounter_enemy_id: StringName = &""
-var first_strike := false
+## BattleController.Advantage for the pending battle.
+var advantage: int = 0
 
 
 func get_party() -> Party:
@@ -27,10 +28,10 @@ func get_party() -> Party:
 	return party
 
 
-func start_encounter(enc: Encounter, enemy_id: StringName, struck_first: bool, at: Vector2) -> void:
+func start_encounter(enc: Encounter, enemy_id: StringName, adv: int, at: Vector2) -> void:
 	encounter = enc
 	encounter_enemy_id = enemy_id
-	first_strike = struck_first
+	advantage = adv
 	player_position = at
 	if enc.is_boss:
 		last_boss_id = enc.id
@@ -44,7 +45,7 @@ func finish_battle(victory: bool) -> void:
 	if not encounter.is_boss:
 		defeated[encounter_enemy_id] = true
 	encounter = null
-	first_strike = false
+	advantage = BattleController.Advantage.NONE
 
 
 func is_defeated(enemy_id: StringName) -> bool:
@@ -59,5 +60,5 @@ func rest() -> void:
 	player_position = Vector2.INF
 	encounter = null
 	encounter_enemy_id = &""
-	first_strike = false
+	advantage = BattleController.Advantage.NONE
 	pending_boss_start_hp = -1

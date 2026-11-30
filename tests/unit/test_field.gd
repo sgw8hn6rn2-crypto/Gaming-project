@@ -53,7 +53,7 @@ func test_only_one_encounter_starts() -> void:
 	f.begin_encounter(&"e0", true)
 	f.begin_encounter(&"e1", false)
 	assert_eq(GameState.encounter_enemy_id, &"e0")
-	assert_true(GameState.first_strike)
+	assert_eq(GameState.advantage, BattleController.Advantage.PARTY)
 	assert_eq(GameState.encounter.id, &"shade")
 	_free(f)
 	GameState.rest()
@@ -64,7 +64,7 @@ func test_boss_door_sets_warden() -> void:
 	var f = _field()
 	f.enter_boss_door()
 	assert_eq(GameState.encounter.id, &"warden")
-	assert_false(GameState.first_strike)
+	assert_eq(GameState.advantage, BattleController.Advantage.NONE)
 	_free(f)
 	GameState.rest()
 
@@ -80,3 +80,12 @@ func test_field_frames_run_without_errors() -> void:
 		f._process(1.0 / 60.0)
 	assert_true(true)
 	_free(f)
+
+
+func test_touched_by_enemy_gives_enemy_advantage() -> void:
+	GameState.rest()
+	var f = _field()
+	f.begin_encounter(&"e2", false)
+	assert_eq(GameState.advantage, BattleController.Advantage.ENEMY)
+	_free(f)
+	GameState.rest()

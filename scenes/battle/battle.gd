@@ -25,7 +25,7 @@ const SLOT_SIZE := Vector2(22, 32)
 const SLOT_STEP := 42.0
 ## The acting character moves to this spot in front of (left of) the line.
 const FRONT_X := 252.0
-const STEP_SPEED := 6.0  # full step in about 1/6 s
+const STEP_SPEED := 420.0  # pixels per second when moving between spots
 
 var ctrl: BattleController
 var encounter: Encounter
@@ -39,7 +39,7 @@ var _defense: DefenseInput
 var _hit_sampled: Array[bool] = []
 var _hit_resolved: Array[bool] = []
 var _flash: Dictionary = {}  # Battler -> seconds left
-var _step: Dictionary = {}   # Battler -> 0 (in line) .. 1 (stepped forward)
+var _pos_x: Dictionary = {}  # Battler -> drawn x (animates toward its spot)
 var _boss_offset := Vector2.ZERO
 var _debug_preset := 0
 var _victory_wait := false
@@ -77,7 +77,7 @@ func _ready() -> void:
 	boss = Battler.new(encounter.enemy)
 	var start_hp: int = GameState.pending_boss_start_hp if encounter.is_boss else -1
 	GameState.pending_boss_start_hp = -1
-	ctrl = BattleController.new(party, boss, encounter.attacks, randi(), start_hp, GameState.first_strike, GameState.items)
+	ctrl = BattleController.new(party, boss, encounter.attacks, randi(), start_hp, GameState.advantage, GameState.items)
 	ctrl.phase_changed.connect(_on_phase_changed)
 	ctrl.actor_changed.connect(func(_a: Battler) -> void: _refresh())
 	ctrl.damage_dealt.connect(_on_damage)
@@ -87,6 +87,10 @@ func _ready() -> void:
 	ctrl.battle_ended.connect(_on_battle_ended)
 	_debug_preset = DEBUG_LOSS_PRESETS.find(GameState.loss_assist.losses(encounter.id))
 	ctrl.start()
+	if ctrl.opening_damage > 0:
+		_float_text(_anchor_for(boss), "FIRST STRIKE! %d" % ctrl.opening_damage, Color.YELLOW)
+	elif GameState.advantage == BattleController.Advantage.ENEMY:
+		_float_text(Vector2(Screen.W / 2.0, 60), "AMBUSHED!", Color("#ff8a80"))
 	_refresh()
 
 
@@ -341,21 +345,36 @@ func _slot_rect(i: int) -> Rect2:
 	return Rect2(SLOT_ORIGIN + Vector2(i * SLOT_STEP, 0), SLOT_SIZE)
 
 
-## Slot rect including the acting character's move to the front spot.
+## Where active member i is drawn, including the move to the front spot.
 func _drawn_slot_rect(i: int) -> Rect2:
 	var r := _slot_rect(i)
-	var k: float = _step.get(party.active[i], 0.0)
-	return Rect2(Vector2(lerpf(r.position.x, FRONT_X, k), r.position.y), r.size)
+	return Rect2(Vector2(_pos_x.get(party.active[i], r.position.x), r.position.y), r.size)
 
 
-## The character whose turn it is steps forward; everyone else steps back.
+## On a party member's turn they move to the front spot and the others slide
+## over to close the gap. Otherwise everyone returns to their own slot.
+func _spot_targets() -> Dictionary:
+	var targets := {}
+	var player_turn := ctrl.phase == BattleController.Phase.PLAYER_CHOOSE or ctrl.phase == BattleController.Phase.PLAYER_TIMING
+	var acting: Battler = ctrl.actor if player_turn and party.active.has(ctrl.actor) else null
+	var k := 0
+	for i in party.active.size():
+		var b := party.active[i]
+		if b == acting:
+			targets[b] = FRONT_X
+		else:
+			targets[b] = _slot_rect(k if acting else i).position.x
+			k += 1
+	return targets
+
+
 func _update_steps(delta: float) -> void:
 	if ctrl == null:
 		return
-	var player_turn := ctrl.phase == BattleController.Phase.PLAYER_CHOOSE or ctrl.phase == BattleController.Phase.PLAYER_TIMING
-	for b in party.all_members():
-		var target := 1.0 if (player_turn and b == ctrl.actor) else 0.0
-		_step[b] = move_toward(_step.get(b, 0.0), target, STEP_SPEED * delta)
+	var targets := _spot_targets()
+	for b in targets:
+		var target: float = targets[b]
+		_pos_x[b] = move_toward(_pos_x.get(b, target), target, STEP_SPEED * delta)
 
 
 func _anchor_for(b: Battler) -> Vector2:

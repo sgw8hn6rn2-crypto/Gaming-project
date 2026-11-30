@@ -4,6 +4,10 @@ extends RefCounted
 ## and passes press deltas in seconds (INF = no press).
 
 enum Phase { PLAYER_CHOOSE, PLAYER_TIMING, ENEMY_DEFENSE, VICTORY, DEFEAT }
+## Who got the jump in the field. PARTY: struck the enemy first (opening
+## damage and half-full gauges). ENEMY: the enemy ran into the party (it acts
+## first).
+enum Advantage { NONE, PARTY, ENEMY }
 
 signal phase_changed(phase: Phase)
 signal actor_changed(actor: Battler)
@@ -42,22 +46,43 @@ var items: Dictionary
 
 var _pending_power := 1.0
 var _pending_is_basic := false
+## Damage the party's first strike dealt before the battle began.
+var opening_damage := 0
 var _resolved_hits: Dictionary = {}
 
 
-func _init(p: Party, b: Battler, attacks: Array[BossAttack], seed_value: int, boss_start_hp: int = -1, first_strike := false, shared_items: Dictionary = {}) -> void:
+func _init(p: Party, b: Battler, attacks: Array[BossAttack], seed_value: int, boss_start_hp: int = -1, advantage: int = Advantage.NONE, shared_items: Dictionary = {}) -> void:
 	party = p
 	items = shared_items if not shared_items.is_empty() else DEFAULT_ITEMS.duplicate()
-	if first_strike:
-		for m in party.active:
-			m.gauge = Tuning.GAUGE_FULL * 0.5
 	boss = b
 	brain = BossBrain.new(attacks, seed_value)
 	if boss_start_hp > 0:
 		boss.hp = clampi(boss_start_hp, 1, boss.data.max_hp)
+	match advantage:
+		Advantage.PARTY:
+			for m in party.active:
+				m.gauge = Tuning.GAUGE_FULL * 0.5
+			_apply_first_strike()
+		Advantage.ENEMY:
+			boss.gauge = Tuning.GAUGE_FULL
 	var order: Array[Battler] = party.active.duplicate()
 	order.append(boss)
 	timeline = TurnTimeline.new(order)
+
+
+## The front living character's normal attack lands before the battle. It
+## never finishes the enemy, so there is always a fight.
+func _apply_first_strike() -> void:
+	var striker: Battler = null
+	for m in party.active:
+		if not m.is_ko():
+			striker = m
+			break
+	if striker == null:
+		return
+	var dmg := DamageCalc.damage(striker.data.atk, 1.0, 1.0, boss.data.def)
+	opening_damage = mini(dmg, boss.hp - 1)
+	boss.take_damage(opening_damage)
 
 
 func start() -> void:

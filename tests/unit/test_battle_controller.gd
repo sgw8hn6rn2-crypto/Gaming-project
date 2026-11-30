@@ -306,7 +306,7 @@ func test_first_strike_party_acts_first() -> void:
 	var c1 := BattleController.new(_party(10), _boss(12), [_attack()], 1)
 	c1.start()
 	assert_eq(c1.actor, c1.boss, "boss is faster without first strike")
-	var c2 := BattleController.new(_party(10), _boss(12), [_attack()], 1, -1, true)
+	var c2 := BattleController.new(_party(10), _boss(12), [_attack()], 1, -1, BattleController.Advantage.PARTY)
 	c2.start()
 	assert_true(c2.actor != c2.boss, "party acts first with first strike")
 
@@ -314,8 +314,33 @@ func test_first_strike_party_acts_first() -> void:
 func test_shared_items_persist() -> void:
 	var items := { "potion": 1, "revive": 0 }
 	var p := _party()
-	var c := BattleController.new(p, _boss(), [_attack()], 1, -1, false, items)
+	var c := BattleController.new(p, _boss(), [_attack()], 1, -1, BattleController.Advantage.NONE, items)
 	c.start()
 	p.active[1].take_damage(50)
 	assert_true(c.choose_item("potion", p.active[1]))
 	assert_eq(items["potion"], 0)
+
+
+func test_first_strike_deals_leader_attack_damage() -> void:
+	var b := _boss()
+	var c := BattleController.new(_party(), b, [_attack()], 1, -1, BattleController.Advantage.PARTY)
+	var expected := DamageCalc.damage(20, 1.0, 1.0, 10)
+	assert_eq(c.opening_damage, expected)
+	assert_eq(b.hp, 600 - expected)
+
+
+func test_first_strike_never_kills() -> void:
+	var b := _boss()
+	var c := BattleController.new(_party(), b, [_attack()], 1, 5, BattleController.Advantage.PARTY)
+	assert_eq(b.hp, 1)
+	assert_eq(c.opening_damage, 4)
+
+
+func test_enemy_advantage_enemy_acts_first() -> void:
+	var c1 := BattleController.new(_party(30), _boss(5), [_attack()], 1)
+	c1.start()
+	assert_true(c1.actor != c1.boss, "party is faster normally")
+	var c2 := BattleController.new(_party(30), _boss(5), [_attack()], 1, -1, BattleController.Advantage.ENEMY)
+	c2.start()
+	assert_eq(c2.actor, c2.boss)
+	assert_eq(c2.opening_damage, 0)

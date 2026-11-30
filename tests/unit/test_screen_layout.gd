@@ -46,3 +46,27 @@ func test_acting_character_steps_forward_to_the_left() -> void:
 	b.get_parent().remove_child(b)
 	b.free()
 	GameState.rest()
+
+
+func test_others_close_the_gap_and_return() -> void:
+	var b = _battle()
+	var guard := 0
+	while b.ctrl.phase != BattleController.Phase.PLAYER_CHOOSE and guard < 10:
+		guard += 1
+		b._process(0.1)
+	b._process(1.0)
+	var actor = b.ctrl.actor
+	var k := 0
+	for i in b.party.active.size():
+		if b.party.active[i] == actor:
+			continue
+		assert_almost(b._drawn_slot_rect(i).position.x, b._slot_rect(k).position.x, 0.5, "member %d fills slot %d" % [i, k])
+		k += 1
+	# Turn over (enemy's turn): everyone back in their own slot.
+	b.ctrl.phase = BattleController.Phase.ENEMY_DEFENSE
+	b._process(1.0)
+	for i in b.party.active.size():
+		assert_almost(b._drawn_slot_rect(i).position.x, b._slot_rect(i).position.x, 0.5, "member %d home" % i)
+	b.get_parent().remove_child(b)
+	b.free()
+	GameState.rest()

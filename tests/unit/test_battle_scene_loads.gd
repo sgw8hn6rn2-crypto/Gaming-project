@@ -124,7 +124,7 @@ func test_dodge_button_records_dodge() -> void:
 
 func _battle_with(enc_id: StringName):
 	GameState.rest()
-	GameState.start_encounter(Content.encounter(enc_id), &"e0", false, Vector2(100, 100))
+	GameState.start_encounter(Content.encounter(enc_id), &"e0", BattleController.Advantage.NONE, Vector2(100, 100))
 	var root: Window = (Engine.get_main_loop() as SceneTree).root
 	var b = load("res://scenes/battle/battle.tscn").instantiate()
 	root.add_child(b)
@@ -143,7 +143,7 @@ func test_battle_uses_persistent_party_hp() -> void:
 	GameState.rest()
 	var m: Battler = GameState.get_party().active[0]
 	m.take_damage(30)
-	GameState.start_encounter(Content.encounter(&"shade"), &"e0", false, Vector2.ZERO)
+	GameState.start_encounter(Content.encounter(&"shade"), &"e0", BattleController.Advantage.NONE, Vector2.ZERO)
 	var root: Window = (Engine.get_main_loop() as SceneTree).root
 	var b = load("res://scenes/battle/battle.tscn").instantiate()
 	root.add_child(b)
@@ -154,7 +154,7 @@ func test_battle_uses_persistent_party_hp() -> void:
 
 func test_battle_first_strike_from_field() -> void:
 	GameState.rest()
-	GameState.start_encounter(Content.encounter(&"shade"), &"e0", true, Vector2.ZERO)
+	GameState.start_encounter(Content.encounter(&"shade"), &"e0", BattleController.Advantage.PARTY, Vector2.ZERO)
 	var root: Window = (Engine.get_main_loop() as SceneTree).root
 	var b = load("res://scenes/battle/battle.tscn").instantiate()
 	root.add_child(b)
@@ -162,5 +162,6 @@ func test_battle_first_strike_from_field() -> void:
 	# The party's half-full gauges reach 100 in about half the ticks, so the
 	# Shade has charged far less than it would without a first strike (80).
 	assert_true(b.boss.gauge < 60.0, "boss gauge %s" % b.boss.gauge)
+	assert_true(b.boss.hp < b.boss.data.max_hp, "first strike damaged the enemy")
 	_free_scene(b)
 	GameState.rest()

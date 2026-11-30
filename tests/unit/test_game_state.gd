@@ -9,7 +9,7 @@ func _gs():
 
 func test_victory_marks_enemy_defeated() -> void:
 	var g = _gs()
-	g.start_encounter(Content.encounter(&"shade"), &"e1", false, Vector2(10, 10))
+	g.start_encounter(Content.encounter(&"shade"), &"e1", BattleController.Advantage.NONE, Vector2(10, 10))
 	g.finish_battle(true)
 	assert_true(g.is_defeated(&"e1"))
 	assert_false(g.is_defeated(&"e2"))
@@ -19,8 +19,8 @@ func test_victory_marks_enemy_defeated() -> void:
 
 func test_player_position_kept() -> void:
 	var g = _gs()
-	g.start_encounter(Content.encounter(&"shade"), &"e1", true, Vector2(300, 100))
-	assert_true(g.first_strike)
+	g.start_encounter(Content.encounter(&"shade"), &"e1", BattleController.Advantage.PARTY, Vector2(300, 100))
+	assert_eq(g.advantage, BattleController.Advantage.PARTY)
 	g.finish_battle(true)
 	assert_eq(g.player_position, Vector2(300, 100))
 	g.free()
@@ -28,7 +28,7 @@ func test_player_position_kept() -> void:
 
 func test_retry_keeps_boss_encounter() -> void:
 	var g = _gs()
-	g.start_encounter(Content.encounter(&"warden"), &"warden", false, Vector2(500, 100))
+	g.start_encounter(Content.encounter(&"warden"), &"warden", BattleController.Advantage.NONE, Vector2(500, 100))
 	g.finish_battle(false)
 	assert_true(g.encounter != null)
 	assert_eq(g.encounter.id, &"warden")
@@ -39,7 +39,7 @@ func test_ko_persists_until_rest() -> void:
 	var g = _gs()
 	var p: Party = g.get_party()
 	p.active[2].take_damage(9999)
-	g.start_encounter(Content.encounter(&"shade"), &"e0", false, Vector2.ZERO)
+	g.start_encounter(Content.encounter(&"shade"), &"e0", BattleController.Advantage.NONE, Vector2.ZERO)
 	g.finish_battle(true)
 	assert_true(g.get_party().active[2].is_ko())
 	g.rest()

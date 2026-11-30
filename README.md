@@ -35,7 +35,9 @@ Design: `docs/superpowers/specs/2026-11-25-core-game-design.md` (combat) and `do
 
 ## How exploring works
 
-- **Enemies** roam the area. Touching one starts a battle. **Strike it first** (X) and your party starts the battle with half-full turn gauges, so you usually act first.
+- **Enemies** roam the area and start a battle on contact.
+  - **Strike it first** (X): **FIRST STRIKE!** Your front character's normal attack lands before the battle, and your party starts with half-full turn gauges. The opening hit never finishes the enemy.
+  - **Get touched first** (including walking into it without striking): **AMBUSHED!** The enemy takes the first turn.
 - **HP carries over** between battles. Knocked-out characters stay down.
 - **The save point** (the blue crystal, press Up) fully heals the party and refills items, but **every enemy comes back**.
 - Losing to a Shade sends you back to the save point. Losing to the Warden offers the retry options below.

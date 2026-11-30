@@ -12,7 +12,7 @@ func test_defeat_scene_instantiates() -> void:
 
 func test_defeat_lists_assist_options() -> void:
 	GameState.rest()
-	GameState.start_encounter(Content.encounter(&"warden"), &"warden", false, Vector2.ZERO)
+	GameState.start_encounter(Content.encounter(&"warden"), &"warden", BattleController.Advantage.NONE, Vector2.ZERO)
 	var la: LossAssist = GameState.loss_assist
 	la.debug_set_losses(&"warden", 21)
 	var root: Window = (Engine.get_main_loop() as SceneTree).root
@@ -36,7 +36,7 @@ func test_defeat_ignores_input_right_after_opening() -> void:
 
 func test_defeat_regular_enemy_only_save_point() -> void:
 	GameState.rest()
-	GameState.start_encounter(Content.encounter(&"shade"), &"e0", false, Vector2.ZERO)
+	GameState.start_encounter(Content.encounter(&"shade"), &"e0", BattleController.Advantage.NONE, Vector2.ZERO)
 	GameState.loss_assist.debug_set_losses(&"shade", 21)
 	GameState.loss_assist.debug_set_losses(&"warden", 21)
 	var root: Window = (Engine.get_main_loop() as SceneTree).root

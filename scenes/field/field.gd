@@ -109,11 +109,14 @@ func show_message(text: String) -> void:
 
 ## Only the first call acts, so a strike and a touch in the same frame start
 ## one battle.
-func begin_encounter(enemy_id: StringName, first_strike: bool) -> void:
+## struck_first: the player's strike hit the enemy (party advantage).
+## Otherwise the enemy touched the player (enemy advantage).
+func begin_encounter(enemy_id: StringName, struck_first: bool) -> void:
 	if _encounter_started:
 		return
 	_encounter_started = true
-	GameState.start_encounter(Content.encounter(&"shade"), enemy_id, first_strike, player.position)
+	var adv := BattleController.Advantage.PARTY if struck_first else BattleController.Advantage.ENEMY
+	GameState.start_encounter(Content.encounter(&"shade"), enemy_id, adv, player.position)
 	_go(BATTLE_SCENE)
 
 
@@ -121,7 +124,7 @@ func enter_boss_door() -> void:
 	if _encounter_started:
 		return
 	_encounter_started = true
-	GameState.start_encounter(Content.encounter(&"warden"), &"warden", false, player.position)
+	GameState.start_encounter(Content.encounter(&"warden"), &"warden", BattleController.Advantage.NONE, player.position)
 	_go(BATTLE_SCENE)
 
 
