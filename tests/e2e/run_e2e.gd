@@ -7,7 +7,7 @@ const TIMEOUT := 45.0
 const FIELD := "res://scenes/field/field.tscn"
 
 var _errors
-var _scenarios: Array[String] = ["boss_door", "save_point", "shade_victory", "defeat_to_save_point", "defeat_retry_boss"]
+var _scenarios: Array[String] = ["boss_door", "save_point", "shade_victory", "defeat_to_save_point", "defeat_retry_boss", "chain_parry"]
 var _i := -1
 var _t := 0.0
 var _step := 0
@@ -238,3 +238,37 @@ func defeat_retry_boss() -> void:
 		4:
 			if _in("battle.tscn"):
 				_finish(current_scene.encounter.id == &"warden" and current_scene.boss.hp == current_scene.boss.data.max_hp, "retry is not a full-HP Warden fight")
+
+
+## Perfectly parry the Warden's Shockwave: the chain animation plays, every
+## living active character hits once, then the battle moves on.
+var _hp_before := 0
+var _expected := 0
+
+
+func chain_parry() -> void:
+	match _step:
+		0:
+			if _in("field.tscn"):
+				current_scene.enter_boss_door()
+				_step = 1
+		1:
+			if _in("battle.tscn") and current_scene.ctrl.phase != BattleController.Phase.STARTING:
+				var only: Array[BossAttack] = [load("res://data/bosses/warden_attacks/shockwave.tres")]
+				current_scene.ctrl.brain = BossBrain.new(only, 1)
+				_step = 2
+		2:
+			var c = current_scene.ctrl
+			if c.phase == BattleController.Phase.PLAYER_CHOOSE:
+				_auto_battle()
+			elif c.phase == BattleController.Phase.ENEMY_DEFENSE:
+				_hp_before = c.boss.hp
+				_expected = 0
+				for t in c.pending_targets:
+					_expected += DamageCalc.damage(t.data.atk, 1.0, 1.0, c.boss.data.def)
+				c.resolve_enemy_hit(0, TimingJudge.Move.PARRY, 0.0, false)
+				_step = 3
+		3:
+			var c = current_scene.ctrl
+			if c.phase != BattleController.Phase.ENEMY_DEFENSE or c.pending_attack == null or c._resolved_hits.is_empty():
+				_finish(c.boss.hp == _hp_before - _expected, "chain dealt %d, expected %d" % [_hp_before - c.boss.hp, _expected])

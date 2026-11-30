@@ -17,6 +17,9 @@ signal healed(target: Battler, amount: int)
 signal enemy_attack_started(attack: BossAttack, targets: Array)
 signal swapped(outgoing: Battler, incoming: Battler)
 signal battle_ended(victory: bool)
+## A party-wide attack was perfectly parried. hits: [{ "attacker": Battler,
+## "damage": int }], one per character who parried.
+signal chain_parry(hits: Array)
 
 const ATTACK_LABELS := {
 	TimingJudge.AttackResult.PERFECT: "PERFECT!",
@@ -49,6 +52,11 @@ var _pending_power := 1.0
 var _pending_is_basic := false
 ## Damage the party's first strike dealt before the battle began.
 var opening_damage := 0
+## The view sets this so a chain parry waits for its animation: the view calls
+## chain_hit(i) for each hit and then resume(). Off: hits land at once.
+var hold_for_chain := false
+var _chain: Array = []
+var _awaiting_resume := false
 var _resolved_hits: Dictionary = {}
 
 
@@ -188,7 +196,11 @@ func resolve_enemy_hit(hit_index: int, move: TimingJudge.Move, press_delta: floa
 		return
 	_resolved_hits[hit_index] = true
 	var r := TimingJudge.judge_defense(move, press_delta, held_at_hit, carried_hold)
-	var countered := false  # at most one counter, even on party-wide attacks
+	# Party-wide + perfect parry = chain parry (every parrying character hits
+	# back). Single-target perfect parry = one counter.
+	var chain := pending_attack.party_wide and r == TimingJudge.DefenseResult.PERFECT_PARRY
+	var countered := false
+	var hits: Array = []
 	for t in pending_targets:
 		var target: Battler = t
 		if target.is_ko():
@@ -198,15 +210,54 @@ func resolve_enemy_hit(hit_index: int, move: TimingJudge.Move, press_delta: floa
 		damage_dealt.emit(target, dmg, DEFENSE_LABELS[r])
 		if TimingJudge.grants_counter(r):
 			target.add_sp(Tuning.SP_PER_PERFECT_PARRY)
-			if not countered:
+			if chain:
+				hits.append({ "attacker": target, "damage": DamageCalc.damage(target.data.atk, 1.0, 1.0, boss.data.def) })
+			elif not countered:
 				countered = true
 				var c := DamageCalc.counter_damage(target.data.atk, boss.data.def)
 				boss.take_damage(c)
 				damage_dealt.emit(boss, c, "COUNTER")
+	if not hits.is_empty():
+		chain_parry.emit(hits)
+		if hold_for_chain:
+			_chain = hits
+			_awaiting_resume = true
+			return
+		for i in hits.size():
+			_land_chain_hit(hits[i])
 	_after_damage()
 	if is_over():
 		return
-	if _resolved_hits.size() >= pending_attack.hit_times.size():
+	_advance_after_hit()
+
+
+## Lands chain hit i (the view calls this as each attacker reaches the enemy).
+func chain_hit(i: int) -> void:
+	if i < 0 or i >= _chain.size() or is_over():
+		return
+	_land_chain_hit(_chain[i])
+	_after_damage()
+
+
+## Continues the battle after the chain animation.
+func resume() -> void:
+	if not _awaiting_resume:
+		return
+	_awaiting_resume = false
+	_chain = []
+	_after_damage()
+	if not is_over():
+		_advance_after_hit()
+
+
+func _land_chain_hit(h: Dictionary) -> void:
+	var dmg: int = h["damage"]
+	boss.take_damage(dmg)
+	damage_dealt.emit(boss, dmg, "CHAIN")
+
+
+func _advance_after_hit() -> void:
+	if pending_attack != null and _resolved_hits.size() >= pending_attack.hit_times.size():
 		pending_attack = null
 		pending_targets = []
 		_next_turn()
@@ -262,6 +313,8 @@ func _end_party_turn() -> void:
 
 
 func _after_damage() -> void:
+	if is_over():
+		return  # the battle already ended; announce it only once
 	if boss.is_ko():
 		_set_phase(Phase.VICTORY)
 		battle_ended.emit(true)

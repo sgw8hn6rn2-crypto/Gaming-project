@@ -52,7 +52,7 @@ Design: `docs/superpowers/specs/2026-11-25-core-game-design.md` (combat) and `do
   - **Dodge** (X): tap on the hit (±0.15 s). The safe choice. No damage, no counter. A near miss (±0.25 s) is a graze for half damage.
   - **Block** (hold C): press just before the hit and hold. Easiest. You take a quarter of the damage, and the hold carries through multi-hit attacks.
   - Pressing too early locks you out of that hit, so mashing doesn't work.
-  - On whole-party attacks, your one press applies to everyone. There's at most one counterattack.
+  - On whole-party attacks, your one press applies to everyone. A perfect parry there is a **CHAIN PARRY**: every character who parried dashes in and hits the enemy with a normal attack, one after another.
 - **Bench** characters slowly recover HP. You lose only when all six are down.
 - **After losing**, more retry options unlock: instant retry after 3 losses, the boss keeps its damage after 10, and the boss starts at 1 HP after 20. Returning to the save point is always an option.
 

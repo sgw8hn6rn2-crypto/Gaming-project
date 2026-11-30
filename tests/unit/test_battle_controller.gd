@@ -283,10 +283,10 @@ func test_party_wide_same_result_for_mixed_styles() -> void:
 		assert_eq(t.hp, 100)
 
 
-func test_party_wide_perfect_is_parry_with_one_counter() -> void:
+func test_party_wide_perfect_parry_is_chain_parry() -> void:
 	var r := _party_wide_labels(M.PARRY, 0.0)
 	assert_eq(r["labels"], ["PARRY!", "PARRY!", "PARRY!", "PARRY!"])
-	assert_eq(r["counters"], 1)
+	assert_eq(r["counters"], 4, "one chain hit per character")
 
 
 func test_party_wide_graze_half_damage_for_all() -> void:
@@ -355,3 +355,56 @@ func test_idle_until_started() -> void:
 	assert_eq(c.boss.hp, 600)
 	c.start()
 	assert_eq(c.phase, BattleController.Phase.PLAYER_CHOOSE)
+
+
+func _chain_setup(hold: bool, boss_hp := 600) -> BattleController:
+	var c := BattleController.new(_party(1), _boss(50, 30, boss_hp), [_attack(true)], 1)
+	c.hold_for_chain = hold
+	c.start()
+	return c
+
+
+func test_chain_parry_deals_normal_attack_per_character() -> void:
+	var c := _chain_setup(false)
+	var hits := []
+	c.chain_parry.connect(func(h: Array) -> void: hits.append_array(h))
+	c.resolve_enemy_hit(0, M.PARRY, 0.0, false)
+	assert_eq(hits.size(), 4)
+	var each := DamageCalc.damage(20, 1.0, 1.0, 10)
+	assert_eq(c.boss.hp, 600 - 4 * each)
+
+
+func test_chain_parry_waits_for_view_then_resumes() -> void:
+	var c := _chain_setup(true)
+	var turns := [0]
+	c.actor_changed.connect(func(_a: Battler) -> void: turns[0] += 1)
+	c.resolve_enemy_hit(0, M.PARRY, 0.0, false)
+	assert_eq(c.boss.hp, 600, "damage waits for the animation")
+	assert_eq(turns[0], 0, "turn does not advance while the chain plays")
+	for i in 4:
+		c.chain_hit(i)
+	assert_eq(c.boss.hp, 600 - 4 * DamageCalc.damage(20, 1.0, 1.0, 10))
+	c.resume()
+	assert_eq(turns[0], 1, "next turn after resume")
+
+
+func test_chain_parry_can_finish_the_enemy() -> void:
+	var c := _chain_setup(true, 20)
+	var ended := []
+	c.battle_ended.connect(func(v: bool) -> void: ended.append(v))
+	c.resolve_enemy_hit(0, M.PARRY, 0.0, false)
+	for i in 4:
+		c.chain_hit(i)
+	assert_eq(c.phase, BattleController.Phase.VICTORY)
+	c.resume()
+	assert_eq(c.phase, BattleController.Phase.VICTORY)
+	assert_eq(ended, [true], "victory announced exactly once")
+
+
+func test_dodge_on_party_wide_is_not_chain() -> void:
+	var c := _chain_setup(false)
+	var hits := []
+	c.chain_parry.connect(func(h: Array) -> void: hits.append_array(h))
+	c.resolve_enemy_hit(0, M.DODGE, 0.0, false)
+	assert_eq(hits.size(), 0)
+	assert_eq(c.boss.hp, 600)

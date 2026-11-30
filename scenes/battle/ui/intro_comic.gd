@@ -3,6 +3,7 @@ extends Control
 ##   first_strike: the party's front character bursts in, "FIRST STRIKE!"
 ##   ambush:       the enemy bursts in, "AMBUSH!"
 ##   battle:       a short plain card with the enemy's name.
+##   chain_parry:  every parrying character lined up, "CHAIN PARRY!"
 
 signal finished
 
@@ -13,6 +14,8 @@ const FADE_OUT := 0.25
 
 var kind := "battle"
 var sprite_data: BattlerData
+## For chain_parry: the characters shown side by side.
+var sprites: Array = []
 var title := ""
 var _t := 0.0
 var _playing := false
@@ -53,6 +56,9 @@ func _draw() -> void:
 	var shake := Vector2.ZERO
 	if _t < SLIDE_IN + 0.15:
 		shake = Vector2(randf_range(-2, 2), randf_range(-2, 2))
+	if kind == "chain_parry":
+		_draw_chain(fade, slide, shake)
+		return
 	var ambush := kind == "ambush"
 	var bg := Color("#3a0a12") if ambush else (Color("#0f2350") if kind == "first_strike" else Color("#101018"))
 	draw_rect(Rect2(0, 0, w, h), Color(bg, fade))
@@ -90,6 +96,42 @@ func _draw() -> void:
 	var text_pos := Vector2(text_x, h * 0.42) + off
 	_draw_burst(text_pos + Vector2(110, -10), Color(Color("#ff3b3b") if ambush else Color("#ffd400"), fade))
 	_outlined_text(text_pos, title, 32, Color(1, 1, 1, fade), 240)
+
+
+func _draw_chain(fade: float, slide: float, shake: Vector2) -> void:
+	var w := size.x
+	var h := size.y
+	draw_rect(Rect2(0, 0, w, h), Color(Color("#0d3b3b"), fade))
+	_draw_speed_lines(Vector2(w / 2, h / 2), Color(1, 1, 1, 0.12 * fade))
+	var off := Vector2(0, (1.0 - slide) * -h) + shake
+	var panel := PackedVector2Array([
+		Vector2(24, 44) + off, Vector2(w - 24, 32) + off,
+		Vector2(w - 36, h - 30) + off, Vector2(36, h - 42) + off])
+	draw_colored_polygon(panel, Color(Color("#c8fff4"), fade))
+	_draw_halftone(off, Color(0, 0, 0, 0.1 * fade))
+	var outline := panel.duplicate()
+	outline.append(panel[0])
+	draw_polyline(outline, Color(0, 0, 0, fade), 4.0)
+	# Characters pop in one after another, left to right.
+	var n := sprites.size()
+	var big := Vector2(56, 84)
+	var gap := 22.0
+	var total := n * big.x + maxf(n - 1, 0) * gap
+	for i in n:
+		var appear := clampf((_t - SLIDE_IN - i * 0.08) / 0.12, 0.0, 1.0)
+		if appear <= 0.0:
+			continue
+		var d: BattlerData = sprites[i]
+		var pos := Vector2((w - total) / 2 + i * (big.x + gap), h * 0.42) + Vector2(0, (1.0 - appear) * 20) + off
+		draw_rect(Rect2(pos + Vector2(4, 4), big), Color(0, 0, 0, 0.5 * fade))
+		draw_rect(Rect2(pos, big), Color(d.color, fade))
+		draw_rect(Rect2(pos, big), Color(0, 0, 0, fade), false, 3.0)
+		draw_rect(Rect2(pos + Vector2(big.x * 0.55, big.y * 0.16), Vector2(8, 8)), Color(1, 1, 1, fade))
+	_draw_burst(Vector2(w / 2, 78) + off, Color(Color("#00e0b0"), fade))
+	var font := get_theme_default_font()
+	for o in [Vector2(-2, 0), Vector2(2, 0), Vector2(0, -2), Vector2(0, 2), Vector2(-2, -2), Vector2(2, 2), Vector2(-2, 2), Vector2(2, -2)]:
+		draw_string(font, Vector2(0, 90) + off + o, title, HORIZONTAL_ALIGNMENT_CENTER, w, 32, Color(0, 0, 0, fade))
+	draw_string(font, Vector2(0, 90) + off, title, HORIZONTAL_ALIGNMENT_CENTER, w, 32, Color(1, 1, 1, fade))
 
 
 func _draw_speed_lines(center: Vector2, col: Color) -> void:

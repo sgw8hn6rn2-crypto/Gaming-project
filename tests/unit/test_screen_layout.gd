@@ -124,3 +124,11 @@ func test_boss_intro_is_plain() -> void:
 	b.get_parent().remove_child(b)
 	b.free()
 	GameState.rest()
+
+
+func test_battle_holds_controller_for_chain_animation() -> void:
+	var b = _intro_battle(BattleController.Advantage.NONE, &"warden")
+	assert_true(b.ctrl.hold_for_chain, "with animations on, the chain waits for the view")
+	b.get_parent().remove_child(b)
+	b.free()
+	GameState.rest()

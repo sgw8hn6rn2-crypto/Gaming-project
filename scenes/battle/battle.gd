@@ -35,6 +35,10 @@ var encounter: Encounter
 ## Tests turn this off to start the battle immediately.
 var play_intro := true
 var _intro
+## Squares flying to the enemy during a chain parry: [{ "pos": Vector2, "color": Color }]
+var _flyers: Array = []
+const CHAIN_FLY_TIME := 0.22
+const CHAIN_GAP := 0.08
 var party: Party
 var boss: Battler
 
@@ -92,11 +96,13 @@ func _ready() -> void:
 	ctrl.enemy_attack_started.connect(_on_enemy_attack)
 	ctrl.swapped.connect(func(_o: Battler, _i: Battler) -> void: _refresh())
 	ctrl.battle_ended.connect(_on_battle_ended)
+	ctrl.chain_parry.connect(_on_chain_parry)
+	ctrl.hold_for_chain = play_intro
 	_debug_preset = DEBUG_LOSS_PRESETS.find(GameState.loss_assist.losses(encounter.id))
 	_refresh()
 	if play_intro:
-		_intro = _add_ui("res://scenes/battle/ui/intro_comic.gd", Rect2(Vector2.ZERO, Screen.SIZE))
-		_intro.finished.connect(_begin)
+		_ensure_intro()
+		_intro.finished.connect(_begin, CONNECT_ONE_SHOT)
 		match GameState.advantage:
 			BattleController.Advantage.PARTY:
 				_intro.play("first_strike", party.active[0].data, "FIRST STRIKE!")
@@ -106,6 +112,41 @@ func _ready() -> void:
 				_intro.play("battle", boss.data, boss.data.display_name.to_upper())
 	else:
 		_begin()
+
+
+func _ensure_intro() -> void:
+	if _intro == null:
+		_intro = _add_ui("res://scenes/battle/ui/intro_comic.gd", Rect2(Vector2.ZERO, Screen.SIZE))
+
+
+## Chain parry: comic panel with every parrying character, then each one dashes
+## to the enemy in turn and lands a hit, then the battle continues.
+func _on_chain_parry(hits: Array) -> void:
+	if not ctrl.hold_for_chain:
+		return
+	_prompt.square_progresses.clear()
+	_ensure_intro()
+	_intro.sprites = hits.map(func(h: Dictionary) -> BattlerData: return h["attacker"].data)
+	move_child(_intro, get_child_count() - 1)  # above floating damage text
+	_intro.play("chain_parry", null, "CHAIN PARRY!")
+	await _intro.finished
+	for i in hits.size():
+		if not is_inside_tree() or ctrl.is_over():
+			break
+		var attacker: Battler = hits[i]["attacker"]
+		var flyer := { "pos": _anchor_for(attacker) + Vector2(0, 20), "color": attacker.data.color }
+		_flyers.append(flyer)
+		var target := BOSS_RECT.get_center()
+		var start: Vector2 = flyer["pos"]
+		var t := 0.0
+		while t < CHAIN_FLY_TIME:
+			await get_tree().process_frame
+			t += get_process_delta_time()
+			flyer["pos"] = start.lerp(target, clampf(t / CHAIN_FLY_TIME, 0.0, 1.0))
+		_flyers.erase(flyer)
+		ctrl.chain_hit(i)
+		await get_tree().create_timer(CHAIN_GAP).timeout
+	ctrl.resume()
 
 
 ## Starts the turn order once the intro (if any) is over.
@@ -461,6 +502,14 @@ func _draw() -> void:
 			if blink:
 				draw_rect(r.grow(3), Color("#ff5252"), false, 1.0)
 		draw_string(font, Vector2(r.position.x - 6, FLOOR_Y + 12), b.data.display_name, HORIZONTAL_ALIGNMENT_CENTER, 32, 8, Color.WHITE)
+	_draw_flyers()
+
+
+func _draw_flyers() -> void:
+	for f in _flyers:
+		var r := Rect2(f["pos"] - Vector2(8, 8), Vector2(16, 16))
+		draw_rect(r, f["color"])
+		draw_rect(r, Color.WHITE, false, 1.0)
 
 
 func _float_text(pos: Vector2, text: String, col: Color) -> void:
