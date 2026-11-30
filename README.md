@@ -38,7 +38,7 @@ Design: `docs/superpowers/specs/2026-11-25-core-game-design.md` (combat) and `do
 - **Enemies** roam the area and start a battle on contact.
   - **Strike it first** (X): **FIRST STRIKE!** Your front character's normal attack lands before the battle, and your party starts with half-full turn gauges. The opening hit never finishes the enemy.
   - **Get touched first** (including walking into it without striking): **AMBUSHED!** The enemy takes the first turn.
-- **HP carries over** between battles. Knocked-out characters stay down.
+- **HP and SP carry over** between battles. Knocked-out characters stay down. SP is kept when you rest and only resets on a new game.
 - **The save point** (the blue crystal, press Up) fully heals the party and refills items, but **every enemy comes back**.
 - Losing to a Shade sends you back to the save point. Losing to the Warden offers the retry options below.
 - Beat the Warden to clear the area and return to the title.

@@ -66,3 +66,4 @@ func test_full_restore() -> void:
 	b.full_restore()
 	assert_eq(b.hp, 100)
 	assert_false(b.is_ko())
+	assert_eq(b.sp, 3, "resting keeps SP")

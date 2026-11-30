@@ -52,7 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func start_game() -> void:
-	GameState.rest()
+	GameState.new_game()
 	get_tree().change_scene_to_file(FIELD_SCENE)
 
 

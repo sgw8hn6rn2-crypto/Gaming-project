@@ -45,7 +45,7 @@ func add_sp(n: int) -> void:
 	sp = clampi(sp + n, 0, Tuning.SP_MAX)
 
 
+## Full heal (save point, retry). SP is kept: it carries over until a new game.
 func full_restore() -> void:
 	hp = data.max_hp
-	sp = 0
 	gauge = 0.0

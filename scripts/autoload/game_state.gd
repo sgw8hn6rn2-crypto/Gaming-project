@@ -52,6 +52,14 @@ func is_defeated(enemy_id: StringName) -> bool:
 	return defeated.has(enemy_id)
 
 
+## Fresh start from the title: new party (order, HP, SP), loss history cleared.
+func new_game() -> void:
+	party = null
+	loss_assist = LossAssist.new()
+	last_boss_id = &""
+	rest()
+
+
 ## Save point: full heal, items refilled, every enemy back.
 func rest() -> void:
 	get_party().full_restore_all()

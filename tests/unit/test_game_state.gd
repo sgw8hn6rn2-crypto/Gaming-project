@@ -58,3 +58,30 @@ func test_rest_refills_and_respawns() -> void:
 	assert_eq(g.player_position, Vector2.INF)
 	assert_true(g.encounter == null)
 	g.free()
+
+
+func test_sp_survives_battles_and_rest() -> void:
+	var g = _gs()
+	g.get_party().active[0].add_sp(4)
+	g.start_encounter(Content.encounter(&"shade"), &"e0", BattleController.Advantage.NONE, Vector2.ZERO)
+	g.finish_battle(true)
+	g.get_party().reset_for_battle()
+	assert_eq(g.get_party().active[0].sp, 4)
+	g.rest()
+	assert_eq(g.get_party().active[0].sp, 4)
+	g.free()
+
+
+func test_new_game_resets_everything() -> void:
+	var g = _gs()
+	var p: Party = g.get_party()
+	p.active[0].add_sp(4)
+	p.begin_turn()
+	p.swap(0, 0)
+	g.loss_assist.debug_set_losses(&"warden", 7)
+	g.new_game()
+	var fresh: Party = g.get_party()
+	assert_eq(fresh.active[0].sp, 0)
+	assert_eq(fresh.active[0].data.id, &"kael", "party order back to the start")
+	assert_eq(g.loss_assist.losses(&"warden"), 0)
+	g.free()

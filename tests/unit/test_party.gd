@@ -110,12 +110,12 @@ func test_full_restore_all() -> void:
 	assert_eq(p.living_active().size(), 4)
 
 
-func test_reset_for_battle_keeps_hp() -> void:
+func test_reset_for_battle_keeps_hp_and_sp() -> void:
 	var p := _party()
 	p.active[0].take_damage(30)
 	p.active[0].add_sp(3)
 	p.bench[0].gauge = 40.0
 	p.reset_for_battle()
 	assert_eq(p.active[0].hp, 70)
-	assert_eq(p.active[0].sp, 0)
+	assert_eq(p.active[0].sp, 3, "SP carries into the next battle")
 	assert_almost(p.bench[0].gauge, 0.0)

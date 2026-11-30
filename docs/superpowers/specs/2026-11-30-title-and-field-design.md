@@ -77,7 +77,7 @@ Title screen -> Field (start at save point) -> walk, jump, meet enemies
 ## 8. Party between fights
 
 - **HP carries over between battles.** Only the save point fully heals the party, which gives the field real tension **[builder's call]**.
-- SP and turn gauges reset at the start of every battle (as now).
+- Turn gauges reset at the start of every battle. **SP carries over** between battles, rests and retries, and resets only on a new game (changed 2026-11-30 after playtesting).
 - Items carry over (3 Potions and 2 Revive Tonics for the whole area), and the save point refills them **[builder's call]**.
 
 ## 9. Losing
