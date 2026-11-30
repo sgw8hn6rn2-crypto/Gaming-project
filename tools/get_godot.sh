@@ -2,7 +2,7 @@
 # Downloads the Godot 4.6.1 Linux binary used for headless tests.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VER="4.6.1"
+VER="4.7"
 DEST=".godot-bin"
 if [ -x "$DEST/godot" ]; then exit 0; fi
 mkdir -p "$DEST"

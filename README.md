@@ -7,7 +7,7 @@ Build plan: `docs/superpowers/plans/2026-11-25-combat-slice.md`
 
 ## Play it
 
-1. Download **Godot 4.6.1** (the standard version, not .NET) from https://godotengine.org/download/archive/4.6.1-stable/. Godot does not need installing; just unzip it and run it.
+1. Download **Godot 4.7** (the standard version, not .NET) from https://godotengine.org/download/archive/4.7-stable/. Godot does not need installing; just unzip it and run it.
 2. Download this repository (green "Code" button on GitHub, then "Download ZIP") and unzip it.
 3. In Godot's Project Manager, click **Import**, select the `project.godot` file in the folder you unzipped, and open it.
 4. Press **F5** (or the play button at the top right) to start.

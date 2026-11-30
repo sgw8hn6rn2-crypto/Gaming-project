@@ -10,7 +10,7 @@
 - The field level is built from an ASCII map in code: tiles, collision, spawns.
 - Player and enemies are `CharacterBody2D` nodes drawn as placeholder shapes.
 
-**Tech Stack:** Godot 4.6.1, GDScript, the project's own headless test runner (`./tools/run_tests.sh`).
+**Tech Stack:** Godot 4.7, GDScript, the project's own headless test runner (`./tools/run_tests.sh`).
 
 **Spec:** `docs/superpowers/specs/2026-11-30-title-and-field-design.md`
 
