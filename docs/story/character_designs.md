@@ -29,7 +29,8 @@ Color counts (unique opaque colors, checked by script):
 
 | Character | Battle | Field |
 |---|---|---|
-| Swordsman | 16 | 16 |
+| Swordsman (first draft) | 16 | 16 |
+| Swordsman v2 (style test, 64x64 / 24x32) | 27 | 26 |
 | Gunblade | 13 | 13 |
 | Shield and Lance | 13 | 12 |
 | Cook | 13 | 12 |
@@ -38,25 +39,46 @@ Color counts (unique opaque colors, checked by script):
 
 ---
 
-## 1. Swordsman
+## 1. Swordsman (redesign, v2 style test)
 
-![Swordsman](../../art/drafts/swordsman_battle_4x.png)
+![Swordsman v2](../../art/drafts/style_test_v2/swordsman_battle_4x.png)
 
-**Silhouette and proportions.** The "standard" body the others are measured against: a lean young man, upright, with square shoulders. His readable shapes are a single steel pauldron on the front shoulder, long loose hair spilling down his back in ragged tips, and a thin diagonal blade pointing down toward the enemy.
+> Creator redesign: modern and cool, not medieval. The v2 sprite is a **style and scale test** in `art/drafts/style_test_v2/` (64x64 battle canvas, 24x32 field). The first-draft sprite `art/drafts/swordsman_battle.png` is kept for comparison until the new style and size are approved for the whole party.
 
-**Outfit and materials.** Knee-length blue travel coat (wool) with a lighter trim line down the front opening, a brown leather belt with a small steel buckle, slate trousers, and brown leather boots. One steel pauldron on the sword-arm side only, so he stays light and quick.
+**Silhouette and proportions.** About 3 heads tall, with a large head and anime proportions; a lean, clearly male young adult. His idle is a **dynamic battle stance**, not a standing pose:
+- a wide, low stance with the front knee bent and the back leg stretched behind;
+- weight forward;
+- a long sword held two-handed at the hip, its blade a big diagonal pointing up toward the enemy.
 
-**Weapon.** A plain, straight single-handed sword with a simple crossguard. Idle: held in the front hand at hip height, blade angled down and forward in a relaxed low guard, ready to snap up into a combo. Field: sheathed on the hip, hilt forward.
+The long jacket tails sweep out behind him and spiky locks of hair stream back, so the outline reads as motion even when he is still.
 
-**Hair, face and expression.** Long brown hair worn **loose** (not tied), falling past his shoulders down his back, with strands over the forehead. Young face with straight brows and a small, set mouth: calm and focused. Animation note: give the hair 1 to 2 frames of follow-through in the idle and attack cycles so it stays readable.
+**Outfit and materials.** No armor. A blue long jacket (signature color) worn open, with a popped collar and long split tails, over a dark fitted shirt. Dark fitted trousers, a brown leather belt with a steel buckle, and brown boots. **Chains** are part of the look:
+- one runs diagonally across the chest;
+- one hangs in a loop from the belt;
+- one is wrapped around the sword's pommel and dangles below the grip.
 
-**Palette.** `#141A3A` outline, `#2F5FB8` coat, `#1F3C80` coat shade, `#5D92E6` coat highlight, `#F2C9A0` skin, `#C9926A` skin shade, `#7A4A28` hair, `#4E2C18` hair shade, `#A8703E` hair highlight, `#CFD6E2` steel, `#7F8A9E` steel shade, `#FFFFFF` glint, `#6B4528` leather, `#3E2616` leather shade, `#3D4560` trousers, `#272C40` trouser shade.
+**Weapon.** A single sleek, slightly oversized straight sword. It has a 5 px wide blade with specular pops along the lit edge, a short angled crossguard, a dark leather grip and a steel pommel with the chain wrapped around it. Battle idle: two-handed grip at the front hip, blade raised diagonally toward the enemy. Field: held loosely in one hand at his side, tip down and forward.
 
-**Personality.** Steady and dependable, the one who keeps the group moving. Says little, practices a lot.
+**Hair, face and expression.** Long loose brown hair in big spiky clumps: bangs pointing down over the forehead, layered spikes sweeping back, and long locks down his back ending in sharp tips. Clumps are separated by dark seams with a lit strand above each and a warm specular band on the crown. Sharp, cool face: half-lidded narrow eyes, brows angled down toward the nose, a straight mouth and a V-shaped jaw. Age 18 to 25.
 
-**Battle pose idea.** Weight shifts to the front foot, blade raised to a middle guard pointing at the enemy, loose hair swinging back.
+**Palette (v2, 27 colors in battle, 26 in field).** Each ramp runs outline, shade, base, light, specular:
+- hair `#22100C` `#5C2C1A` `#8E4E2A` `#C98544` `#FFD08A`
+- skin `#4A1C1C` `#C46E55` `#F0AD85` `#FFDAB5`
+- jacket blue `#0B1240` `#1D36A0` `#2C62E0` `#5AA2FF` `#C4ECFF`
+- trousers and shirt `#0A0A16` `#262A44` `#3B4166` `#5E6898`
+- leather `#1C0E0A` `#4A2A1A` `#74462A` `#A8703E`
+- steel and chains `#121628` `#5E6A88` `#AAB8D0` `#E4EEFF` `#FFFFFF`
 
-**Attack pose idea.** A three-beat combo: rising diagonal cut (blade smear from low left to high right), horizontal return slash, then a lunging thrust on the third timed press with the coat flaring behind him.
+The outline is solid and uses the darkest step of whichever material it touches (never pure black).
+
+**Personality.** Cool and quiet on the surface, all focus in a fight. Says little, practices a lot, and never lets the others see him sweat.
+
+**Battle pose idea.** Already the idle: low stance with the sword raised. For "ready", the coat tails and hair sway on a 4-frame loop, and the chains swing slightly behind the motion.
+
+**Attack pose idea.** A three-beat combo:
+1. A rising diagonal slash with a long blue-white smear.
+2. A spinning horizontal cut that whips the jacket tails and chains around.
+3. On the third timed press, a lunging thrust with a speed-line burst. The chain on the pommel snaps straight behind the sword.
 
 ---
 

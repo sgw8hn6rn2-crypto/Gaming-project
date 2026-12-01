@@ -112,8 +112,11 @@ def shade(g, parts, overrides=(), rim_rows=None):
     return out
 
 
-def selout(g, sh, parts):
-    """Add the selective outline around the silhouette."""
+def selout(g, sh, parts, dark=False):
+    """Add the selective outline around the silhouette.
+
+    dark=True gives a solid dark outline (step 0 of the touching material on
+    every side) instead of the lighter lit-side outline."""
     h, w = len(g), len(g[0])
     res = [row[:] for row in sh]
     for y in range(h):
@@ -131,7 +134,7 @@ def selout(g, sh, parts):
                     continue
                 info = parts[c]
                 ramp = info.get('outline_ramp') or info.get('ramp') or info['fixed'][0]
-                cand = (lv, ramp)
+                cand = (0 if dark else lv, ramp)
                 if best is None or cand[0] < best[0]:
                     best = cand
             if best:
@@ -151,7 +154,7 @@ def render(grid, ramps):
     return img
 
 
-def build(spec, w, h, parts, ramps, overrides=(), rim_rows=None, flip=False, oy=0):
+def build(spec, w, h, parts, ramps, overrides=(), rim_rows=None, flip=False, oy=0, dark=False):
     g = parse_map(spec, w, h, oy)
     overrides = [(x, y + oy, lv) for x, y, lv in overrides]
     for y in range(h):
@@ -161,7 +164,7 @@ def build(spec, w, h, parts, ramps, overrides=(), rim_rows=None, flip=False, oy=
             if g[y][x] != '.' and g[y][x] not in parts:
                 raise KeyError(f'unknown part {g[y][x]!r} at ({x},{y})')
     sh = shade(g, parts, overrides, rim_rows)
-    img = render(selout(g, sh, parts), ramps)
+    img = render(selout(g, sh, parts, dark), ramps)
     if flip:
         img = img.transpose(Image.FLIP_LEFT_RIGHT)
     return img
