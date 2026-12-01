@@ -9,26 +9,26 @@ Key = the character used for that color in the ASCII sprite grid.
 
 ## Swordsman (`swordsman`)
 
-Signature color: Blue. Colors used: battle 16, field 16.
+Signature color: Blue. Colors used: battle 16, field 16. Outfit: open blue jacket, dark fitted shirt and trousers, steel chains (they share the sword's steel ramp).
 
 | Key | Hex | Used for |
 |---|---|---|
 | `o` | `#141A3A` | outline / eyes (deep navy) |
-| `A` | `#2F5FB8` | coat, main blue |
-| `a` | `#1F3C80` | coat shade |
-| `Z` | `#5D92E6` | coat highlight / trim |
+| `A` | `#2F5FB8` | jacket, main blue |
+| `a` | `#1F3C80` | jacket shade |
+| `Z` | `#5D92E6` | jacket highlight, collar and lapels |
 | `S` | `#F2C9A0` | skin |
 | `s` | `#C9926A` | skin shade / mouth |
 | `H` | `#7A4A28` | hair |
 | `h` | `#4E2C18` | hair shade |
 | `I` | `#A8703E` | hair highlight |
-| `M` | `#CFD6E2` | steel (blade, pauldron) |
-| `m` | `#7F8A9E` | steel shade |
+| `M` | `#CFD6E2` | steel (blade, chains) |
+| `m` | `#7F8A9E` | steel shade (blade, chain links) |
 | `W` | `#FFFFFF` | blade glint, buckle |
 | `G` | `#6B4528` | leather (belt, boots) |
 | `g` | `#3E2616` | leather shade / soles |
-| `P` | `#3D4560` | trousers |
-| `p` | `#272C40` | trousers shade (back leg) |
+| `P` | `#3D4560` | fitted shirt and trousers |
+| `p` | `#272C40` | trouser shade (back leg) |
 
 ## Gunblade (`gunblade`)
 
