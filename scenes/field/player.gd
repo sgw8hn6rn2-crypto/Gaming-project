@@ -1,0 +1,70 @@
+extends CharacterBody2D
+## Field player: walk, variable-height jump, short strike in front.
+## Origin is at the feet.
+
+const SPEED := 90.0
+const GRAVITY := 700.0
+const JUMP_VELOCITY := -280.0  # about 3.5 tiles high
+const JUMP_CUT := 0.5          # releasing jump early cuts upward speed
+const STRIKE_TIME := 0.15
+const STRIKE_COOLDOWN := 0.35
+const SIZE := Vector2(12, 22)
+const STRIKE_SIZE := Vector2(16, 14)
+
+var facing := 1
+var color := Color("#4a7bd1")
+var _strike_t := 0.0
+var _cooldown := 0.0
+
+
+func _ready() -> void:
+	collision_layer = 4  # enemies do not collide with the player body
+	collision_mask = 1
+	var shape := RectangleShape2D.new()
+	shape.size = SIZE
+	var cs := CollisionShape2D.new()
+	cs.shape = shape
+	cs.position = Vector2(0, -SIZE.y / 2)
+	add_child(cs)
+
+
+func _physics_process(delta: float) -> void:
+	if not is_inside_tree():
+		return
+	velocity.y += GRAVITY * delta
+	var dir := Input.get_axis("ui_left", "ui_right")
+	velocity.x = dir * SPEED
+	if dir != 0.0:
+		facing = 1 if dir > 0.0 else -1
+	if Input.is_action_just_pressed("action") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+	if Input.is_action_just_released("action") and velocity.y < 0.0:
+		velocity.y *= JUMP_CUT
+	if Input.is_action_just_pressed("strike") and _cooldown <= 0.0:
+		_strike_t = STRIKE_TIME
+		_cooldown = STRIKE_COOLDOWN
+	_strike_t = maxf(_strike_t - delta, 0.0)
+	_cooldown = maxf(_cooldown - delta, 0.0)
+	move_and_slide()
+	queue_redraw()
+
+
+## World-space rect of the body.
+func body_rect() -> Rect2:
+	return Rect2(position + Vector2(-SIZE.x / 2, -SIZE.y), SIZE)
+
+
+## World-space rect of the strike while it is active, otherwise empty.
+func strike_rect() -> Rect2:
+	if _strike_t <= 0.0:
+		return Rect2()
+	var x := SIZE.x / 2 if facing > 0 else -SIZE.x / 2 - STRIKE_SIZE.x
+	return Rect2(position + Vector2(x, -SIZE.y + 4), STRIKE_SIZE)
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2(-SIZE.x / 2, -SIZE.y), SIZE), color)
+	draw_rect(Rect2(Vector2(-4 + facing * 2, -SIZE.y + 4), Vector2(3, 3)), Color.WHITE)
+	if _strike_t > 0.0:
+		var r := strike_rect()
+		draw_rect(Rect2(r.position - position, r.size), Color(1, 1, 0.6, 0.8), false, 1.0)

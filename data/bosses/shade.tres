@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BattlerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/battler_data.gd" id="1_4jg7n"]
+[ext_resource type="Script" path="res://scripts/combat/skill_data.gd" id="2_mi465"]
+
+[resource]
+script = ExtResource("1_4jg7n")
+id = &"shade"
+display_name = "Shade"
+max_hp = 140
+atk = 18
+def = 6
+color = Color(0.35686275, 0.24705882, 0.47843137, 1)
