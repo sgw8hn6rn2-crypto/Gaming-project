@@ -4,6 +4,8 @@ Design sheet for the six party members described in `docs/story/character_design
 Sprites live in `art/drafts/`. Full palettes with usage notes are in `art/drafts/palettes.md`.
 Everything here is a **draft for review**. Names are still role names.
 
+These six are the game's main cast. They replace the earlier high-school cast idea in `docs/story/world.md`, which is out of date on this point.
+
 ![Lineup](../../art/drafts/lineup_4x.png)
 
 ## Shared style rules (art bible)
@@ -17,6 +19,7 @@ Everything here is a **draft for review**. Names are still role names.
 | Palette | 12 to 16 colors per character, shared by battle and field sprites |
 | Outline | 1 px, a dark tone of the signature color (never pure black). Separate props (weapons, shields, cards) get their own outline so they read against the body |
 | Shading | 2 to 3 steps per material, light from the upper left |
+| Ages | Everyone is about **18 to 25**. Faces are drawn young: large eyes, small noses and mouths, soft jaws, no stubble or lines |
 | Proportions | About 4 heads tall in battle and about 3 heads tall in field. Heads are slightly large so faces read at 1x |
 | Transparency | Fully opaque or fully transparent pixels only (no partial alpha) |
 
@@ -28,7 +31,7 @@ Color counts (unique opaque colors, checked by script):
 |---|---|---|
 | Swordsman | 16 | 16 |
 | Gunblade | 13 | 13 |
-| Shield and Lance | 13 | 13 |
+| Shield and Lance | 13 | 12 |
 | Cook | 13 | 12 |
 | Musician | 13 | 13 |
 | Gambler | 12 | 12 |
@@ -39,19 +42,19 @@ Color counts (unique opaque colors, checked by script):
 
 ![Swordsman](../../art/drafts/swordsman_battle_4x.png)
 
-**Silhouette and proportions.** The "standard" body the others are measured against. Medium build, upright, shoulders square. His readable shapes are a single steel pauldron on the front shoulder, a long ponytail falling down his back, and a thin diagonal blade pointing down toward the enemy.
+**Silhouette and proportions.** The "standard" body the others are measured against: a lean young man, upright, with square shoulders. His readable shapes are a single steel pauldron on the front shoulder, long loose hair spilling down his back in ragged tips, and a thin diagonal blade pointing down toward the enemy.
 
 **Outfit and materials.** Knee-length blue travel coat (wool) with a lighter trim line down the front opening, a brown leather belt with a small steel buckle, slate trousers, and brown leather boots. One steel pauldron on the sword-arm side only, so he stays light and quick.
 
 **Weapon.** A plain, straight single-handed sword with a simple crossguard. Idle: held in the front hand at hip height, blade angled down and forward in a relaxed low guard, ready to snap up into a combo. Field: sheathed on the hip, hilt forward.
 
-**Hair, face and expression.** Long brown hair, gathered low at the nape with a leather tie, with loose strands over the forehead. Heavy brows and a straight mouth: calm, focused, a little stern.
+**Hair, face and expression.** Long brown hair worn **loose** (not tied), falling past his shoulders down his back, with strands over the forehead. Young face with straight brows and a small, set mouth: calm and focused. Animation note: give the hair 1 to 2 frames of follow-through in the idle and attack cycles so it stays readable.
 
 **Palette.** `#141A3A` outline, `#2F5FB8` coat, `#1F3C80` coat shade, `#5D92E6` coat highlight, `#F2C9A0` skin, `#C9926A` skin shade, `#7A4A28` hair, `#4E2C18` hair shade, `#A8703E` hair highlight, `#CFD6E2` steel, `#7F8A9E` steel shade, `#FFFFFF` glint, `#6B4528` leather, `#3E2616` leather shade, `#3D4560` trousers, `#272C40` trouser shade.
 
 **Personality.** Steady and dependable, the one who keeps the group moving. Says little, practices a lot.
 
-**Battle pose idea.** Weight shifts to the front foot, blade raised to a middle guard pointing at the enemy, ponytail swinging back.
+**Battle pose idea.** Weight shifts to the front foot, blade raised to a middle guard pointing at the enemy, loose hair swinging back.
 
 **Attack pose idea.** A three-beat combo: rising diagonal cut (blade smear from low left to high right), horizontal return slash, then a lunging thrust on the third timed press with the coat flaring behind him.
 
@@ -89,17 +92,19 @@ There is no revolver cylinder, no ornate guard, and no chain charms, so it stays
 
 ![Shield and Lance](../../art/drafts/shield_lance_battle_4x.png)
 
-**Silhouette and proportions.** The heaviest silhouette: broad shoulders, thick legs, a tall shield covering the front half of his body, and an upright lance that rises above his head, the tallest point in the party. His head is a little smaller relative to his body so he reads as big.
+**Silhouette and proportions.** The heaviest silhouette: broad shoulders, thick legs, a tall shield covering the front half of his body, and an upright lance that rises above his head, the tallest point in the party. His head is a little smaller relative to his body so he reads as big, but he is a young man (late teens to early twenties) who simply grew up broad, not a veteran.
 
 **Outfit and materials.** Bronze plate (pauldrons, gauntlets, belt, tassets and greaves) over a purple tabard, with dark purple padded trousers between the knee plates and the tabard. Bronze has 3 steps (highlight, base, shade) so it reads as polished metal rather than cloth.
 
+**Head armor.** An open-face bronze **half-helm**: a rounded skullcap with a bright brow guard and a dark rim right above the eyebrows. It leaves the whole face visible and shows short hair at the nape. It also gives him a hard, rounded top to his silhouette that matches the shield rim.
+
 **Weapon.** A tall kite-shaped tower shield with a bronze rim and a purple face with a bronze diamond boss, held in the front arm and covering him from shoulder to shin. The lance has a leaf-shaped steel head, a bronze shaft and a cone-shaped bronze hand guard. Idle: lance held upright in the back hand with the butt resting on the ground, like a sentry. Field: same, at small scale.
 
-**Hair, face and expression.** Short dark brown hair, sun-tanned skin, square jaw, firm brows. Calm and watchful.
+**Hair, face and expression.** Short dark brown hair, mostly under the helm, and sun-tanned skin. Young face with a soft jaw, large eyes and a small mouth. Calm and watchful.
 
-**Palette.** `#24132F` outline, `#6B3B98` purple, `#442361` purple shade, `#9C6CCB` purple highlight, `#BF8A3E` bronze, `#7C5424` bronze shade, `#EEC67C` bronze highlight, `#E0AA80` skin, `#AE7450` skin shade, `#4A3426` hair, `#2C1D15` hair shade, `#D4D8E0` lance steel, `#858D9E` steel shade.
+**Palette.** `#24132F` outline, `#6B3B98` purple, `#442361` purple shade, `#9C6CCB` purple highlight, `#BF8A3E` bronze armor and helm, `#7C5424` bronze shade, `#EEC67C` bronze highlight and brow guard, `#E0AA80` skin, `#AE7450` skin shade, `#4A3426` hair, `#2C1D15` hair shade, `#D4D8E0` lance steel, `#858D9E` steel shade.
 
-**Personality.** Quiet older-brother energy. Steps in front of everyone without being asked.
+**Personality.** Earnest and protective, and a little shy outside a fight. Steps in front of everyone without being asked.
 
 **Battle pose idea.** Shield planted forward, body crouched behind it, lance lowered to rest on the top of the shield and point at the enemy.
 
@@ -121,7 +126,7 @@ There is no revolver cylinder, no ornate guard, and no chain charms, so it stays
 
 **Palette.** `#3D1F0E` outline, `#E8892A` orange, `#A9561A` orange shade, `#FFC35E` orange highlight and pan rim, `#F7ECD3` apron, `#CDB48E` apron shade and burlap, `#F3C39A` skin, `#CF8E66` skin shade, `#EA7A6C` blush, `#8C3D22` hair, `#58230F` hair shade, handle and shoes, `#C9CFD6` pan interior, `#7FB446` leek.
 
-**Personality.** The party's mom-friend and morale officer. Feeds everyone first, then herself. Will absolutely hit a monster with the pan.
+**Personality.** The party's big-sister type and morale officer. Feeds everyone first, then herself. Will absolutely hit a monster with the pan.
 
 **Battle pose idea.** Pan held up and ready like a shield, the other hand dipping into the ingredient bag.
 
@@ -129,25 +134,25 @@ There is no revolver cylinder, no ornate guard, and no chain charms, so it stays
 
 ---
 
-## 5. Musician
+## 5. Musician (trumpeter)
 
 ![Musician](../../art/drafts/musician_battle_4x.png)
 
-**Silhouette and proportions.** Medium build. His shape comes from the instrument and the hat: a wide-brimmed hat with a long cream feather sweeping back, a lute whose neck points diagonally up and forward, and a short cape draped over the back shoulder.
+**Silhouette and proportions.** Medium build, a young man. His shape comes from the **trumpet raised to his lips with the bell pointing at the enemy**: a bright brass flare at head height on the left side of the sprite, which no one else in the party has. A peaked bandsman's cap and a short cape over the back shoulder complete the outline.
 
-**Outfit and materials.** Green doublet with a column of gold buttons, a cream ruff collar (theatrical touch), a dark green cape, a brown belt, plum-grey hose and tall tan boots with cream cuffs. Wide plum-grey hat with a green band.
+**Outfit and materials (performer / bugler).** Green bandsman jacket with **cream braid (frogging)** across the chest and brass buttons at the end of each braid, a cream high collar, a dark belt with a brass buckle, and a short dark-green cape. Plum-grey trousers with a green side stripe and tall black boots. A green peaked cap with a black peak and a brass badge. The look says "parade musician" rather than "wandering minstrel".
 
-**Instrument (creator's choice was open).** A **lute**: a pear-shaped wooden body with a round sound hole and a pale bridge, held in playing position, with the fretting hand on the neck and the strumming hand at the body. I chose a lute because its shape reads instantly at 1x and it sets up a clear pose difference between playing (support) and swinging it (emergency attack). Field: lute slung on his back.
+**Instrument (original design).** A compact brass trumpet: a wide flared bell, one straight main tube to the mouthpiece, three valve caps on top with a short lower loop under them, and a **green cord with a tassel** hanging from the lower loop as his signature-color accent. Idle: raised to his lips with one hand around the valves, bell toward the enemy. Field: carried level in one hand at his side, bell forward.
 
-**Hair, face and expression.** Shoulder-length near-black wavy hair under the hat. Relaxed, easy half-smile, the face of a performer who is always on stage.
+**Hair, face and expression.** Messy near-black hair poking out under the cap at the back. Young face, eyes looking down the trumpet, cheeks set to blow. Confident showman.
 
-**Palette.** `#10301B` outline, `#3C9A4C` green, `#22622F` green shade, `#88D46C` green highlight, `#E8C255` gold, `#F2E6BC` feather and ruff, `#C8B67E` feather shade, `#E8B48C` skin, `#B87B57` skin shade, `#2C2333` hair and hat shade, `#B56D34` lute wood and boots, `#6D3A19` wood shade and belt, `#4A3D57` hat and hose.
+**Palette.** `#10301B` outline, `#3C9A4C` green, `#22622F` green shade, `#88D46C` green highlight, `#F2E6BC` cream braid, `#C8B67E` braid shade, `#FBE58E` brass highlight, `#E0A532` brass, `#8F5E18` brass shade, `#ECBB93` skin, `#BB7F5B` skin shade, `#2C2333` hair, cap peak and boots, `#4A3D57` trousers.
 
-**Personality.** A charming wanderer who turns every campfire into a show. Hides how much he cares behind jokes and songs.
+**Personality.** Loud, cheerful and a bit of a show-off, the one who plays the party's "charge" call. Under the noise he watches everyone's stamina closely.
 
-**Battle pose idea.** Strumming with his head tilted back, feather bobbing, small music-note particles drifting toward allies.
+**Battle pose idea.** Trumpet lowered to chest height, swinging gently in rhythm, cap tipped back, foot tapping the beat for the timing window.
 
-**Attack pose idea.** Song buff: a wide strum with a ring of notes expanding across the party. Rare emergency attack: swings the lute by the neck like a club, wincing at the sound it makes.
+**Attack pose idea.** Song buff: he leans back, points the bell up and blasts a fanfare. Brass-yellow note shapes and a ring of sound lines expand over the party. Offensive variant: a short sharp blast straight at the enemy, with a cone of sound lines from the bell and a small recoil step back. Heal over time: a soft muted melody with small green notes drifting down onto allies.
 
 ---
 
@@ -175,12 +180,8 @@ There is no revolver cylinder, no ornate guard, and no chain charms, so it stays
 
 ## Open questions for the creator
 
-1. **Which cast is this?** `docs/story/world.md` describes a modern Thai city with a high-school hero (Kieth, Ju, Tori, Kate) and a hidden nightly "reflection". This brief asks for six adults in a grounded-fantasy look. I followed the brief. Are these six a separate cast, older versions, or meant to replace the school group? The answer changes the costumes a lot, for example school uniforms versus travel gear.
-2. **Gambler's look.** OK with black hair, crimson eyes and a jaw bandage? Should the "grin when hurt" be a dedicated hurt frame (I recommend it)?
-3. **Musician's instrument.** A lute is used here. Prefer a fiddle (a sharper, more theatrical pose) or a drum (stronger rhythm-game tie-in for the timing system)?
-4. **Cook's weapon.** A frying pan with an egg in it reads clearly. Do you also want a ladle as a second weapon or an upgrade?
-5. **Gunblade details.** Is the hip-held "rifle" carry right for her, or would you prefer the blade resting on her shoulder? Should the chamber glow change color per ammo type?
-6. **Swordsman's hair.** Tied low at the nape (current) or loose? Loose hair is harder to keep readable while animating.
-7. **Shield and Lance.** No helmet, so his face shows. Should he have a helmet for a "full armor" variant?
-8. **Ages.** All six are drawn as adults in their twenties to early thirties, with the Shield and Lance man slightly older. Any specific ages?
-9. **Animation scope.** These are single idle frames. Before production we need frame counts. Suggested starting point: battle idle 4, attack 6 to 8, hurt 2, KO 3; field walk 4 to 6 per direction.
+1. **Musician's trumpet pose.** Idle is drawn with the trumpet at his lips. Do you prefer that, or a calmer idle with it at his side (and raised only for songs)? The at-the-lips version reads more clearly at 1x.
+2. **Cook's weapon.** A frying pan with an egg in it reads clearly. Do you also want a ladle as a second weapon or an upgrade?
+3. **Gunblade details.** Is the hip-held "rifle" carry right for her, or would you prefer the blade resting on her shoulder? Should the chamber glow change color per ammo type?
+4. **Exact ages.** Everyone is drawn as 18 to 25. Do you want specific ages per character (for example, who is the youngest)?
+5. **Animation scope.** These are single idle frames. Before production we need frame counts. Suggested starting point: battle idle 4, attack 6 to 8, hurt 2 (the Gambler's hurt frame grins), KO 3; field walk 4 to 6 per direction.

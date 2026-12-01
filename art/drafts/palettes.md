@@ -52,7 +52,7 @@ Signature color: Cyan / steel. Colors used: battle 13, field 13.
 
 ## Shield and Lance (`shield_lance`)
 
-Signature color: Purple + bronze. Colors used: battle 13, field 13.
+Signature color: Purple + bronze. Colors used: battle 13, field 12.
 
 | Key | Hex | Used for |
 |---|---|---|
@@ -60,12 +60,12 @@ Signature color: Purple + bronze. Colors used: battle 13, field 13.
 | `V` | `#6B3B98` | tabard and shield field, main purple |
 | `v` | `#442361` | purple shade |
 | `U` | `#9C6CCB` | purple highlight |
-| `B` | `#BF8A3E` | bronze armor |
+| `B` | `#BF8A3E` | bronze armor and half-helm |
 | `b` | `#7C5424` | bronze shade |
-| `Y` | `#EEC67C` | bronze highlight / rim |
+| `Y` | `#EEC67C` | bronze highlight, shield rim, helm brow guard |
 | `S` | `#E0AA80` | skin (sun-tanned) |
 | `s` | `#AE7450` | skin shade / mouth |
-| `H` | `#4A3426` | hair (short, dark brown) |
+| `H` | `#4A3426` | hair (short, dark brown, under the helm) |
 | `h` | `#2C1D15` | hair shade / brows |
 | `M` | `#D4D8E0` | lance head steel |
 | `m` | `#858D9E` | steel shade |
@@ -90,25 +90,25 @@ Signature color: Warm orange. Colors used: battle 13, field 12.
 | `M` | `#C9CFD6` | tinned pan interior |
 | `L` | `#7FB446` | leek / herb greens in the bag |
 
-## Musician (`musician`)
+## Musician (trumpeter) (`musician`)
 
-Signature color: Green. Colors used: battle 13, field 13.
+Signature color: Green, with a brass ramp for the trumpet. Colors used: battle 13, field 13.
 
 | Key | Hex | Used for |
 |---|---|---|
-| `o` | `#10301B` | outline / eyes / sound hole (deep forest green) |
-| `G` | `#3C9A4C` | doublet and hat band, main green |
-| `g` | `#22622F` | green shade, cape |
+| `o` | `#10301B` | outline / eyes (deep forest green) |
+| `G` | `#3C9A4C` | bandsman jacket, cap, tassel: main green |
+| `g` | `#22622F` | green shade, short cape |
 | `X` | `#88D46C` | green highlight |
-| `Y` | `#E8C255` | gold buttons, belt stud |
-| `C` | `#F2E6BC` | feather, collar ruff, lute strings |
-| `c` | `#C8B67E` | feather shade, ruff shade |
-| `S` | `#E8B48C` | skin |
-| `s` | `#B87B57` | skin shade / mouth |
-| `K` | `#2C2333` | hair (near-black, wavy), hat shade |
-| `T` | `#B56D34` | lute wood, boots |
-| `t` | `#6D3A19` | wood shade, belt, soles |
-| `p` | `#4A3D57` | hat, hose (muted plum-grey) |
+| `C` | `#F2E6BC` | cream braid (frogging), collar |
+| `c` | `#C8B67E` | braid shade |
+| `Y` | `#FBE58E` | brass highlight |
+| `B` | `#E0A532` | brass (trumpet, buttons, cap badge, buckle) |
+| `b` | `#8F5E18` | brass shade, trumpet bore |
+| `S` | `#ECBB93` | skin |
+| `s` | `#BB7F5B` | skin shade / mouth |
+| `K` | `#2C2333` | hair (near-black, messy), cap peak, boots |
+| `p` | `#4A3D57` | trousers, boot highlight (muted plum-grey) |
 
 ## Gambler (`gambler`)
 
