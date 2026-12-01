@@ -12,7 +12,7 @@ PAL = {
     'b': ('#8f5e18', 'brass shade, trumpet bore'),
     'S': ('#ecbb93', 'skin'),
     's': ('#bb7f5b', 'skin shade / mouth'),
-    'K': ('#2c2333', 'hair (near-black, messy), cap peak, boots'),
+    'K': ('#2c2333', 'hair (near-black, messy), brows, cap peak, boots'),
     'p': ('#4a3d57', 'trousers, boot highlight (muted plum-grey)'),
 }
 
@@ -25,7 +25,7 @@ BODY = [
     "...........gggggggggg...........",
     "........KKKKKKKKgKKKK...........",
     "..........SSSSSSKKKKKK..........",
-    "..........SKSSSKSKKKKK..........",
+    "..........SKKSSKKKKKKK..........",
     ".........SSoSSSoSSKKKKK.........",
     "..........SoSSSoSSKKKKK.........",
     "..........SSSSSSSsKKKKKK........",

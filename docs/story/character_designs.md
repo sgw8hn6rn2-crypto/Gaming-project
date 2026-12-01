@@ -23,6 +23,7 @@ These six are the game's main cast. They replace the earlier high-school cast id
 | Shading | 2 to 3 steps per material, light from the upper left |
 | Ages | Everyone is about **18 to 25**. Faces are drawn young: large eyes, small noses and mouths, soft jaws, no stubble or lines |
 | Proportions | About 4 heads tall in battle and about 3 heads tall in field. Heads are slightly large so faces read at 1x |
+| Eyes (shared style) | Modeled on the Swordsman. **Battle:** each eye is 1 px wide and 2 px tall, the far eye 4 px in front of the near eye. A 2 px brow sits directly above each eye, starting over the eye and extending 1 px toward the back of the head, in the character's hair shade. There are no whites or glints. **Field:** single 1 px eyes 3 px apart, no brows. Each character keeps their own eye color: the dark tone of their signature color, or crimson for the Gambler. Personality changes only the brows and mouth: softer, lighter brows plus blush and an open smile for the Cook, and a lopsided grin for the Gambler |
 | Transparency | Fully opaque or fully transparent pixels only (no partial alpha) |
 
 Godot 4 import notes: in the Import dock, check that Compress > Mode is Lossless and mipmaps are off. Draw with the **Nearest** texture filter, either per node or through the project's default canvas texture filter. When a sprite has to face the other way, use `flip_h` rather than a second file.
@@ -33,7 +34,7 @@ Color counts (unique opaque colors, checked by script):
 |---|---|---|
 | Swordsman | 16 | 16 |
 | Gunblade | 13 | 13 |
-| Shield and Lance | 13 | 12 |
+| Shield and Lance | 14 | 13 |
 | Cook | 13 | 12 |
 | Musician | 13 | 13 |
 | Gambler | 12 | 12 |
@@ -105,23 +106,31 @@ There is no revolver cylinder, no ornate guard, and no chain charms, so it stays
 
 ![Shield and Lance](../../art/drafts/shield_lance_battle_4x.png)
 
-**Silhouette and proportions.** The heaviest silhouette: broad shoulders, thick legs, a tall shield covering the front half of his body, and an upright lance that rises above his head, the tallest point in the party. His head is a little smaller relative to his body so he reads as big, but he is a young man (late teens to early twenties) who simply grew up broad, not a veteran.
+**Silhouette and proportions.** The heaviest silhouette: broad shoulders, thick legs, a tall shield covering the front half of his body, and an upright jousting lance whose cone rises above his head, the tallest point in the party. His head is a little smaller relative to his body so he reads as big, but he is a young man (18 to 25) who simply grew up broad, not a veteran.
 
-**Outfit and materials.** Bronze plate (pauldrons, gauntlets, belt, tassets and greaves) over a purple tabard, with dark purple padded trousers between the knee plates and the tabard. Bronze has 3 steps (highlight, base, shade) so it reads as polished metal rather than cloth.
+**Outfit and materials.** **Black plate with white trim**:
+- black pauldrons, gauntlets, tassets and greaves;
+- white edges on the pauldrons, the tasset hems, the front edge of each greave, the knee cops and the belt buckle.
 
-**Head armor.** An open-face bronze **half-helm**: a rounded skullcap with a bright brow guard and a dark rim right above the eyebrows. It leaves the whole face visible and shows short hair at the nape. It also gives him a hard, rounded top to his silhouette that matches the shield rim.
+Purple stays as his secondary signature accent: a purple tabard over the plate, the purple shield face and the purple stripes on the lance. I chose black plate with white trim, rather than alternating black and white pieces, because the white edges outline each plate on a dark background while the purple keeps him distinct in the lineup.
 
-**Weapon.** A tall kite-shaped tower shield with a bronze rim and a purple face with a bronze diamond boss, held in the front arm and covering him from shoulder to shin. The lance has a leaf-shaped steel head, a bronze shaft and a cone-shaped bronze hand guard. Idle: lance held upright in the back hand with the butt resting on the ground, like a sentry. Field: same, at small scale.
+**Head.** No helmet. Short, uncovered **blond** hair with a light fringe.
 
-**Hair, face and expression.** Short dark brown hair, mostly under the helm, and sun-tanned skin. Young face with a soft jaw, large eyes and a small mouth. Calm and watchful.
+**Weapon.** A tall kite-shaped tower shield with a white rim and a purple face with a white-and-black diamond boss, held in the front arm and covering him from shoulder to shin.
 
-**Palette.** `#24132F` outline, `#6B3B98` purple, `#442361` purple shade, `#9C6CCB` purple highlight, `#BF8A3E` bronze armor and helm, `#7C5424` bronze shade, `#EEC67C` bronze highlight and brow guard, `#E0AA80` skin, `#AE7450` skin shade, `#4A3426` hair, `#2C1D15` hair shade, `#D4D8E0` lance steel, `#858D9E` steel shade.
+The **jousting lance** is a long cone that tapers from a wide base to a sharp steel point, painted in white and purple spiral stripes so it reads as a cone at 1x. A round white **vamplate** (hand guard) caps the base, his black gauntlet grips just below it, and a short dark grip ends in a white butt cap.
+
+Idle: held upright in the back hand like a sentry. Field: same, at small scale.
+
+**Hair, face and expression.** Short blond hair, warm skin, young face with the shared eye style (see the shared style rules) and straight blond brows. Calm and watchful.
+
+**Palette (14 colors).** `#160C1E` outline, `#6B3B98` purple, `#442361` purple shade, `#9C6CCB` purple highlight, `#3C3C4C` black plate, `#25252F` plate shade and grip, `#F0F1F5` white trim, rim and lance stripes, `#A6AABB` white shade, `#E8B890` skin, `#B77C58` skin shade, `#ECC85E` blond hair, `#AE8630` hair shade and brows, `#D4D8E0` lance point steel, `#858D9E` steel shade.
 
 **Personality.** Earnest and protective, and a little shy outside a fight. Steps in front of everyone without being asked.
 
-**Battle pose idea.** Shield planted forward, body crouched behind it, lance lowered to rest on the top of the shield and point at the enemy.
+**Battle pose idea.** Shield planted forward, body crouched behind it, the lance lowered to rest on the top of the shield with the cone pointing at the enemy.
 
-**Attack pose idea.** Short charge with the shield leading, then a straight, slow, powerful lance thrust from behind the shield, with a long speed line along the lance. Block pose: shield raised high, with a bronze spark on contact.
+**Attack pose idea.** A short charge with the shield leading, then the lance couched under the arm for a straight, heavy thrust, with a long speed line along the cone. Block pose: shield raised high, with a white spark on contact.
 
 ---
 
@@ -129,19 +138,26 @@ There is no revolver cylinder, no ornate guard, and no chain charms, so it stays
 
 ![Cook](../../art/drafts/cook_battle_4x.png)
 
-**Silhouette and proportions.** Round and soft: the widest body in the party, a round face, short stubby legs and a full skirt. A round bun at the back and the kerchief knot on top make a friendly "rounded" head shape. Nothing in her outline is sharp.
+**Silhouette and proportions.** Round and soft: the widest body in the party, a round face, short legs and a full apron. A tall puffy chef's toque gives her a distinctive rounded-top silhouette. Nothing in her outline is sharp.
 
-**Outfit and materials.** Orange blouse with short puffed sleeves, a long orange skirt, a big cream apron with a pocket, an orange kerchief over her hair, and brown shoes. A burlap ingredient bag on the back hip with a green leek poking out.
+**Outfit and materials (chef uniform).**
+- A white **double-breasted chef jacket** with two rows of dark-orange buttons.
+- A tall white **toque** with soft pleats.
+- An orange **neckerchief** knotted at the throat.
+- A big orange **apron** from waist to knee, with a dark-orange waistband and pocket.
+- Dark brown **checked chef pants** and orange clogs.
+
+The white reads against dark backgrounds thanks to the dark umber outline and a cool grey-beige shade. Her orange identity comes from the neckerchief, apron, buttons, clogs and the copper pan. Her ingredient bag is now a brown leather satchel on the back hip, with a green leek poking out.
 
 **Weapon.** A copper frying pan with a tinned interior and a wooden handle, with a fried egg in it, held out in front of her like she is serving the party. The egg makes the pan read as cooking gear at 1x. Field: pan in hand, bag on the hip.
 
-**Hair, face and expression.** Auburn hair, mostly under the kerchief, with a bun. Round face with rosy cheeks, big dark eyes and a small open smile. Warm and welcoming.
+**Hair, face and expression.** Auburn hair under the toque, showing at the sides and back. Round face with the shared eye style, softened for warmth: her brows use the lighter hair color instead of the dark shade, and she has rosy cheeks under the eyes and a small open smile.
 
-**Palette.** `#3D1F0E` outline, `#E8892A` orange, `#A9561A` orange shade, `#FFC35E` orange highlight and pan rim, `#F7ECD3` apron, `#CDB48E` apron shade and burlap, `#F3C39A` skin, `#CF8E66` skin shade, `#EA7A6C` blush, `#8C3D22` hair, `#58230F` hair shade, handle and shoes, `#C9CFD6` pan interior, `#7FB446` leek.
+**Palette (13 colors).** `#3D1F0E` outline, eyes and pant checks, `#E8892A` orange, `#A9561A` orange shade, buttons and clogs, `#FFC35E` orange highlight and pan rim, `#FBF8F0` chef white, `#CBBFAE` white shade, `#F3C39A` skin, `#CF8E66` skin shade, `#EA7A6C` blush, `#8C3D22` hair, brows and bag, `#58230F` hair shade, handle and checks, `#C9CFD6` pan interior, `#7FB446` leek.
 
 **Personality.** The party's big-sister type and morale officer. Feeds everyone first, then herself. Will absolutely hit a monster with the pan.
 
-**Battle pose idea.** Pan held up and ready like a shield, the other hand dipping into the ingredient bag.
+**Battle pose idea.** Pan held up and ready like a shield, the other hand dipping into the ingredient bag, toque bobbing.
 
 **Attack pose idea.** A big overhead pan swing with a "bonk" star on impact. Heal pose: tosses the contents of the pan up into the air, and a small steaming dish arcs over to an ally. For the "prep" dish, she sets down a covered pot that steams for a turn.
 
@@ -173,19 +189,25 @@ There is no revolver cylinder, no ornate guard, and no chain charms, so it stays
 
 ![Gambler](../../art/drafts/gambler_battle_4x.png)
 
-**Silhouette and proportions.** Slim and angular, with a deliberately **reckless stance**: legs wide apart, front leg thrust forward, hip cocked, the back hand on her hip with the elbow out, and the front hand holding up two cards. A die hangs in the air beside her, mid-toss. Crimson coat-tails flick out behind her. Every shape leans forward or out, never closed.
+**Silhouette and proportions.** Slim and angular, with a deliberately **reckless stance**: legs wide apart below the skirt, front boot thrust forward, hip cocked, the back hand on her hip with the elbow out, and the front hand holding up two cards. A die hangs in the air beside her, mid-toss. The A-line skirt flares wider toward the hem, so her lower half reads as a bold red triangle.
 
-**Outfit and materials (fully covered, dealer fashion).** White long-sleeved shirt with puffed shoulders, a **crimson corset vest** over the shirt with a highlight seam, a dark belt with gold studs, crimson coat-tails at the back, fitted dark trousers, black gloves, and tall crimson boots. The playing-card motif comes from the cards themselves (crimson patterned card backs) and the dice. Nothing about the outfit is revealing. Her allure comes from confidence and color, not skin.
+**Outfit and materials (fully covered, dealer fashion).**
+- White long-sleeved shirt with puffed shoulders and a **crimson corset vest** with a highlight seam.
+- A dark belt with gold studs separating the vest from the skirt.
+- A knee-length **red tartan skirt**: a crimson base with dark-crimson lines every 4 pixels both ways, lighter crimson lines every 8, deep-shade squares where the dark lines cross and small gold thread points where the light lines cross.
+- Dark tights showing between the hem and the tall crimson boots, and black gloves.
+
+The playing-card motif comes from the cards themselves (crimson patterned card backs) and the dice. Nothing about the outfit is revealing. Her allure comes from confidence and color, not skin.
 
 **Weapon.** Cards and dice. Idle: two cards fanned between gloved fingers at chest height, facing the enemy, and a white die floating beside her hip as if she just flicked it up. Field: a card held out in front.
 
-**Hair, face and expression.** Long near-black hair with violet sheen, worn loose down her back. Very pale skin. Half-lidded eyes with crimson irises, a lopsided grin, and a small **adhesive bandage on her jaw**. That bandage and the grin carry the "enjoys the risk, maybe a bit too much" side, which belongs in **expression and animation** (grinning when hit), not in the costume.
+**Hair, face and expression.** Long near-black hair with violet sheen, worn loose down her back. Very pale skin. Crimson eyes in the shared eye style, with dark brows. Her personality comes through in a lopsided grin and a small **adhesive bandage on her jaw**. That bandage and the grin carry the "enjoys the risk, maybe a bit too much" side, which belongs in **expression and animation** (grinning when hit), not in the costume.
 
-**Palette.** `#2E0A15` outline, `#C3203C` crimson, `#7C1026` crimson shade and eyes, `#F05A6C` crimson highlight, `#FCEFE8` pale skin, `#DCBFBA` skin shade, `#382C42` hair, gloves and trousers, `#6F5C80` sheen, `#211A29` deep shade, `#F4F3F8` shirt, cards and dice, `#B9B6C9` white shade, `#E3B94F` gold studs and earring.
+**Palette (12 colors).** `#2E0A15` outline, `#C3203C` crimson and tartan base, `#7C1026` crimson shade, tartan dark lines and eyes, `#F05A6C` crimson highlight and tartan light lines, `#FCEFE8` pale skin, `#DCBFBA` skin shade, `#382C42` hair, brows, gloves, belt and tights, `#6F5C80` sheen, `#211A29` deep shade and tartan crossings, `#F4F3F8` shirt, cards and dice, `#B9B6C9` white shade, `#E3B94F` gold studs, earring and tartan thread.
 
 **Personality.** A thrill-seeker who bets big because losing feels almost as alive as winning. Her teammates worry. She grins.
 
-**Battle pose idea.** Shuffling cards from hand to hand in an arc, the die bouncing on the back of her glove, her smile widening when she is low on HP.
+**Battle pose idea.** Shuffling cards from hand to hand in an arc, the die bouncing on the back of her glove, the skirt swinging as she shifts her weight, her smile widening when she is low on HP.
 
 **Attack pose idea.** Roll the Dice: tosses two dice high, and they land on the enemy as glowing faces showing the multiplier. Card Draw: flicks a single card that spins toward the target and flips to reveal the effect. Backfire: the card flips the wrong way, she staggers, and her hurt frame shows a grin instead of a wince.
 
