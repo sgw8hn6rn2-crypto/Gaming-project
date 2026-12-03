@@ -152,7 +152,8 @@ func _set_mode(m: Mode) -> void:
 			]
 		Mode.SKILL:
 			for s in actor.data.skills:
-				_entries.append({ "label": "%s (%d SP)" % [s.display_name, s.sp_cost], "enabled": actor.sp >= s.sp_cost, "value": s, "desc": s.description })
+				var no_sword: bool = s.requires_sword and actor.weapon == null
+				_entries.append({ "label": "%s (%d SP)" % [s.display_name, s.sp_cost], "enabled": actor.sp >= s.sp_cost and not no_sword, "value": s, "desc": "Needs a sword." if no_sword else s.description })
 		Mode.ITEM:
 			for id in ctrl.items:
 				_entries.append({ "label": "%s x%d" % [ITEM_NAMES.get(id, id), ctrl.items[id]], "enabled": ctrl.items[id] > 0, "value": id, "desc": ITEM_DESCRIPTIONS.get(id, "") })

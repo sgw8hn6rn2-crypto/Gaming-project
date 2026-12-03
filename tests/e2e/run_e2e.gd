@@ -7,7 +7,7 @@ const TIMEOUT := 45.0
 const FIELD := "res://scenes/field/field.tscn"
 
 var _errors
-var _scenarios: Array[String] = ["boss_door", "save_point", "shade_victory", "defeat_to_save_point", "defeat_retry_boss", "chain_parry"]
+var _scenarios: Array[String] = ["boss_door", "save_point", "shade_victory", "defeat_to_save_point", "defeat_retry_boss", "chain_parry", "chest_and_equip"]
 var _i := -1
 var _t := 0.0
 var _step := 0
@@ -272,3 +272,43 @@ func chain_parry() -> void:
 			var c = current_scene.ctrl
 			if c.phase != BattleController.Phase.ENEMY_DEFENSE or c.pending_attack == null or c._resolved_hits.is_empty():
 				_finish(c.boss.hp == _hp_before - _expected, "chain dealt %d, expected %d" % [_hp_before - c.boss.hp, _expected])
+
+
+## Open the first chest, equip its sword in the menu, then fight a Shade with it.
+func chest_and_equip() -> void:
+	match _step:
+		0:
+			if _in("field.tscn"):
+				current_scene.player.position = current_scene.map.spawns("C")[2]  # the Sabre chest near the start
+				_step = 1
+				_wait = 0.2
+		1:
+			_press("ui_up")
+			_step = 2
+			_wait = 0.2
+		2:
+			if not _gs().owned_swords.has(&"sabre"):
+				_finish(false, "chest did not give the sabre")
+				return
+			_press("menu")
+			_step = 3
+			_wait = 0.2
+		3:
+			if not _in("field.tscn") or not current_scene.is_menu_open():
+				_finish(false, "menu did not open in the field")
+				return
+			_press("ui_down")  # from the equipped Longsword to the Sabre
+			_step = 4
+			_wait = 0.1
+		4:
+			_press("action")
+			_press("menu")
+			_step = 5
+			_wait = 0.2
+		5:
+			current_scene.begin_encounter(&"e0", true)
+			_step = 6
+		6:
+			if _in("battle.tscn"):
+				var s: Battler = _gs().swordsman()
+				_finish(s.weapon != null and s.weapon.id == &"sabre", "swordsman holds %s" % (s.weapon.id if s.weapon else "nothing"))

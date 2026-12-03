@@ -37,7 +37,7 @@ The Swordsman can fight with a sword or empty-handed. Every sword has its own sh
 
 ## Chests [builder's call]
 
-- Three chests in the area (map letter `C`), one each for the Sabre, Greatsword and Rapier. At least one is in a spot that needs a jump.
+- Three chests in the area (map letter `C`): the Sabre near the start, the Greatsword on the raised section, and the Rapier on the Shade's floating platform, which needs a jump.
 - Press **Up** next to a chest to open it. An opened chest stays open for the rest of the game, including after resting. Only a new game closes them again.
 
 ## Warden's reward

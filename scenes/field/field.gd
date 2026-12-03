@@ -8,8 +8,9 @@ const ENEMY_SCRIPT := "res://scenes/field/field_enemy.gd"
 const INTERACT_X := 16.0
 const INTERACT_Y := 10.0
 const MESSAGE_TIME := 2.5
-## Sword in each chest, in map reading order (c0, c1, c2).
-const CHEST_SWORDS: Array[StringName] = [&"sabre", &"greatsword", &"rapier"]
+## Sword in each chest, in map reading order (top row first): c0 is on the
+## Shade's floating platform, c1 on the raised section, c2 near the start.
+const CHEST_SWORDS: Array[StringName] = [&"rapier", &"greatsword", &"sabre"]
 
 ## Tests turn this off to check encounter setup without leaving the scene.
 var change_scene_enabled := true

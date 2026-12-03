@@ -175,3 +175,20 @@ func test_first_strike_intro_uses_field_leader() -> void:
 	b.get_parent().remove_child(b)
 	b.free()
 	GameState.new_game()
+
+
+func test_menu_greys_sword_skill_when_unarmed() -> void:
+	GameState.new_game()
+	GameState.equip_sword(&"")
+	var b = _menu_battle()
+	# Make the Swordsman act.
+	var sw: Battler = GameState.swordsman()
+	b.ctrl.actor = sw
+	b._menu.open(b.ctrl)
+	b._menu._set_mode(b._menu.Mode.SKILL)
+	var e: Dictionary = b._menu._entries[0]
+	assert_false(e["enabled"], "Twin Cut greyed out")
+	assert_eq(e["desc"], "Needs a sword.")
+	b.get_parent().remove_child(b)
+	b.free()
+	GameState.new_game()

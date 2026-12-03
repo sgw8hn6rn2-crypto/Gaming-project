@@ -22,6 +22,8 @@ Design: `docs/superpowers/specs/2026-11-25-core-game-design.md` (combat) and `do
 | Strike (first strike on enemies) | X | X |
 | Use save point / enter boss door | Up | D-pad up |
 | Switch which character walks (and makes first strikes) | C | Y |
+| Equipment menu (the Swordsman's sword) | Enter | Start |
+| Open a chest | Up | D-pad up |
 
 ### Battle
 
@@ -43,6 +45,20 @@ Design: `docs/superpowers/specs/2026-11-25-core-game-design.md` (combat) and `do
 - **The save point** (the blue crystal, press Up) fully heals the party and refills items, but **every enemy comes back**.
 - Losing to a Shade sends you back to the save point. Losing to the Warden offers the retry options below.
 - Beat the Warden to clear the area and return to the title.
+
+## Swords
+
+The Swordsman starts with the **Longsword**. He can also fight unarmed (fists, -4 attack), but then his sword skills are greyed out. Change swords in the **Equipment menu** (Enter).
+
+| Sword | Effect | Where |
+|---|---|---|
+| Longsword | +3 attack | Starting sword |
+| Sabre | +1 attack, timing windows 50% wider | Chest near the start |
+| Greatsword | +8 attack, timing windows 40% tighter | Chest on the raised section |
+| Rapier | PERFECT hits deal x2 | Chest on the Shade's floating platform |
+| Warden's Edge | +5 attack, perfect-parry counters deal double | Beat the Warden |
+
+Opened chests stay open, even after resting.
 
 ## How combat works
 

@@ -106,7 +106,7 @@ func test_switch_character_changes_walker() -> void:
 func test_open_chest_gives_sword() -> void:
 	GameState.new_game()
 	var f = _field()
-	f.player.position = f.map.spawns("C")[0]
+	f.player.position = f.map.spawns("C")[2]  # near the start
 	assert_true(f.open_chest_at_player())
 	assert_true(GameState.owned_swords.has(&"sabre"))
 	assert_false(f.open_chest_at_player(), "already open")

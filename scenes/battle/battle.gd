@@ -256,7 +256,10 @@ func _on_battle_ended(victory: bool) -> void:
 	await get_tree().create_timer(END_DELAY).timeout
 	finished.emit(victory)
 	if victory:
-		_message.text = ("Area cleared!" if encounter.is_boss else "Victory!") + "  Press action."
+		var reward := ""
+		if GameState.last_reward != &"":
+			reward = "  Obtained %s!" % Content.sword(GameState.last_reward).display_name
+		_message.text = ("Area cleared!" if encounter.is_boss else "Victory!") + reward + "  Press action."
 		_victory_wait = true
 	else:
 		_change_scene(DEFEAT_SCENE)
