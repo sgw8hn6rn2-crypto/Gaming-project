@@ -90,6 +90,7 @@ func _ready() -> void:
 	var art: Array = party.all_members().map(func(m: Battler) -> String: return m.data.sprite)
 	art.append(boss.data.sprite)
 	Content.warm_sprites(art)
+	SwordArt.warm()
 	var start_hp: int = GameState.pending_boss_start_hp if encounter.is_boss else -1
 	GameState.pending_boss_start_hp = -1
 	var striker: Battler = GameState.field_leader()
@@ -505,6 +506,9 @@ func _draw() -> void:
 				mod = Color(4, 4, 4)
 			var pos := Vector2(r.get_center().x - tex.get_width() / 2.0, r.end.y + 2 - tex.get_height())
 			draw_texture(tex, pos.round(), mod)
+			if b.weapon:
+				var sword := SwordArt.texture(b.weapon.id, true)
+				draw_texture(sword, (pos + SwordArt.hand_offset(true) - Vector2(SwordArt.GRIP)).round(), mod)
 		else:
 			var col := b.data.color
 			if b.is_ko():

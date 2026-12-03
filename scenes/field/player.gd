@@ -15,6 +15,8 @@ var facing := 1
 var color := Color("#4a7bd1")
 ## Sprite id of the walking character ("" = coloured box).
 var sprite := ""
+## Sword drawn in the walker's right hand (Swordsman only), or null.
+var weapon: WeaponData
 var _strike_t := 0.0
 var _cooldown := 0.0
 
@@ -67,7 +69,11 @@ func strike_rect() -> Rect2:
 func _draw() -> void:
 	var tex := Content.sprite_texture(sprite, "east" if facing > 0 else "west")
 	if tex:
-		draw_texture(tex, Vector2(-tex.get_width() / 2.0, 2 - tex.get_height()).round())
+		var pos := Vector2(-tex.get_width() / 2.0, 2 - tex.get_height()).round()
+		draw_texture(tex, pos)
+		if weapon:
+			var left := facing < 0
+			draw_texture(SwordArt.texture(weapon.id, left), (pos + SwordArt.hand_offset(left) - Vector2(SwordArt.GRIP)).round())
 	else:
 		draw_rect(Rect2(Vector2(-SIZE.x / 2, -SIZE.y), SIZE), color)
 		draw_rect(Rect2(Vector2(-4 + facing * 2, -SIZE.y + 4), Vector2(3, 3)), Color.WHITE)

@@ -29,6 +29,7 @@ func _ready() -> void:
 	var art: Array = GameState.get_party().all_members().map(func(m: Battler) -> String: return m.data.sprite)
 	art.append(Content.shade().sprite)
 	Content.warm_sprites(art)
+	SwordArt.warm()
 	_build_collision()
 	_spawn_player()
 	_spawn_enemies()
@@ -64,6 +65,7 @@ func _spawn_player() -> void:
 	player.set_script(load(PLAYER_SCRIPT))
 	player.color = GameState.field_leader().data.color
 	player.sprite = GameState.field_leader().data.sprite
+	player.weapon = GameState.field_leader().weapon
 	var at: Vector2 = GameState.player_position
 	player.position = map.spawns("S")[0] if at == Vector2.INF else at
 	add_child(player)
@@ -154,6 +156,7 @@ func switch_character() -> void:
 	var leader: Battler = GameState.field_leader()
 	player.color = leader.data.color
 	player.sprite = leader.data.sprite
+	player.weapon = leader.weapon
 	player.queue_redraw()
 	show_message(leader.data.display_name)
 
