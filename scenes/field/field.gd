@@ -8,6 +8,8 @@ const ENEMY_SCRIPT := "res://scenes/field/field_enemy.gd"
 const INTERACT_X := 16.0
 const INTERACT_Y := 10.0
 const MESSAGE_TIME := 2.5
+## Sword in each chest, in map reading order (c0, c1, c2).
+const CHEST_SWORDS: Array[StringName] = [&"sabre", &"greatsword", &"rapier"]
 
 ## Tests turn this off to check encounter setup without leaving the scene.
 var change_scene_enabled := true
@@ -22,6 +24,7 @@ var _message: Label
 var _message_t := 0.0
 var _t := 0.0
 var _font: Font
+var equip_menu
 
 
 func _ready() -> void:
@@ -99,10 +102,17 @@ func _build_hud() -> void:
 	layer.add_child(_message)
 	var help := Label.new()
 	help.add_theme_font_size_override("font_size", 8)
-	help.text = "Arrows move   Z jump   X strike   Up use   C switch character"
+	help.text = "Arrows move   Z jump   X strike   Up use   C switch   Enter equipment"
 	help.modulate = Color(1, 1, 1, 0.5)
 	help.position = Vector2(4, Screen.H - 12)
 	layer.add_child(help)
+	equip_menu = Control.new()
+	equip_menu.set_script(load("res://scenes/field/equip_menu.gd"))
+	equip_menu.position = Vector2(60, 40)
+	equip_menu.size = Vector2(360, 180)
+	equip_menu.hide()
+	equip_menu.closed.connect(close_equip_menu)
+	layer.add_child(equip_menu)
 
 
 func show_message(text: String) -> void:
@@ -161,7 +171,62 @@ func switch_character() -> void:
 	show_message(leader.data.display_name)
 
 
+func is_menu_open() -> bool:
+	return equip_menu != null and equip_menu.visible
+
+
+func open_equip_menu() -> void:
+	equip_menu.open()
+	player.frozen = true
+
+
+func close_equip_menu() -> void:
+	equip_menu.hide()
+	player.frozen = false
+	var leader: Battler = GameState.field_leader()
+	player.weapon = leader.weapon
+	player.queue_redraw()
+
+
+## Opens the chest the player stands at. Returns true if a sword was obtained.
+func open_chest_at_player() -> bool:
+	var spots := map.spawns("C")
+	var ids := map.chest_ids()
+	for i in spots.size():
+		if not _near(spots[i]):
+			continue
+		if not GameState.open_chest(ids[i], CHEST_SWORDS[i]):
+			return false
+		show_message("Obtained %s!" % Content.sword(CHEST_SWORDS[i]).display_name)
+		return true
+	return false
+
+
+func _near_closed_chest() -> bool:
+	var spots := map.spawns("C")
+	var ids := map.chest_ids()
+	for i in spots.size():
+		if _near(spots[i]) and not GameState.opened_chests.has(ids[i]):
+			return true
+	return false
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if _encounter_started:
+		return
+	if event.is_action_pressed("menu"):
+		get_viewport().set_input_as_handled()
+		if is_menu_open():
+			close_equip_menu()
+		else:
+			open_equip_menu()
+		return
+	if is_menu_open():
+		return
+	if event.is_action_pressed("ui_up") and _near_closed_chest():
+		get_viewport().set_input_as_handled()
+		open_chest_at_player()
+		return
 	if event.is_action_pressed("switch_char") and not _encounter_started:
 		get_viewport().set_input_as_handled()
 		switch_character()
@@ -221,8 +286,16 @@ func _draw() -> void:
 				draw_rect(Rect2(r.position, Vector2(LevelMap.TILE, 3)), Color("#6b6b8f"))
 	_draw_save_point(map.spawns("S")[0])
 	_draw_boss_door(map.spawns("B")[0])
+	var chest_spots := map.spawns("C")
+	var chest_ids := map.chest_ids()
+	for i in chest_spots.size():
+		_draw_chest(chest_spots[i], GameState.opened_chests.has(chest_ids[i]))
 	if player and not _encounter_started:
-		for spot in [map.spawns("S")[0], map.spawns("B")[0]]:
+		var spots: Array = [map.spawns("S")[0], map.spawns("B")[0]]
+		for i in chest_spots.size():
+			if not GameState.opened_chests.has(chest_ids[i]):
+				spots.append(chest_spots[i])
+		for spot in spots:
 			if _near(spot):
 				draw_string(_font, player.position + Vector2(-3, -28), "^", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color.YELLOW)
 
@@ -253,6 +326,19 @@ func _draw_save_point(at: Vector2) -> void:
 	var c := at + Vector2(0, -12)
 	draw_circle(c, 9 + glow * 2, Color(0.3, 0.7, 1.0, 0.15 + glow * 0.1))
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -9), c + Vector2(5, 0), c + Vector2(0, 9), c + Vector2(-5, 0)]), Color("#4fc3f7"))
+
+
+func _draw_chest(at: Vector2, opened: bool) -> void:
+	var body := Rect2(at + Vector2(-8, -10), Vector2(16, 10))
+	draw_rect(body.grow(1), Color("#1a120a"))
+	draw_rect(body, Color("#8a5a2a"))
+	draw_rect(Rect2(body.position + Vector2(0, 4), Vector2(16, 2)), Color("#c9a040"))
+	if opened:
+		draw_rect(Rect2(at + Vector2(-8, -16), Vector2(16, 5)), Color("#5a3a1a"))
+		draw_rect(Rect2(at + Vector2(-6, -11), Vector2(12, 2)), Color("#0c0806"))
+	else:
+		draw_rect(Rect2(at + Vector2(-8, -14), Vector2(16, 4)), Color("#a06a32"))
+		draw_rect(Rect2(at + Vector2(-1, -9), Vector2(3, 4)), Color("#ffd400"))
 
 
 func _draw_boss_door(at: Vector2) -> void:

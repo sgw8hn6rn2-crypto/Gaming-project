@@ -55,3 +55,17 @@ func test_spawn_positions_are_feet_in_pixels() -> void:
 func test_enemy_ids_in_reading_order() -> void:
 	var m := LevelMap.new(PackedStringArray(["E.E", "..E", "###"]))
 	assert_eq(m.enemy_ids(), [&"e0", &"e1", &"e2"])
+
+
+func test_three_chests() -> void:
+	var m := LevelMap.new()
+	assert_eq(m.spawns("C").size(), 3)
+	assert_eq(m.chest_ids(), [&"c0", &"c1", &"c2"])
+
+
+func test_chests_stand_on_solid_ground() -> void:
+	var m := LevelMap.new()
+	for p in m.spawns("C"):
+		var cx := int(p.x / LevelMap.TILE)
+		var cy := int(p.y / LevelMap.TILE)
+		assert_true(m.is_solid(cx, cy), "chest at %s rests on a tile" % p)

@@ -101,3 +101,62 @@ func test_switch_character_changes_walker() -> void:
 	assert_true(f.player.color != before)
 	_free(f)
 	GameState.new_game()
+
+
+func test_open_chest_gives_sword() -> void:
+	GameState.new_game()
+	var f = _field()
+	f.player.position = f.map.spawns("C")[0]
+	assert_true(f.open_chest_at_player())
+	assert_true(GameState.owned_swords.has(&"sabre"))
+	assert_false(f.open_chest_at_player(), "already open")
+	_free(f)
+	GameState.new_game()
+
+
+func test_chest_needs_to_be_near() -> void:
+	GameState.new_game()
+	var f = _field()
+	f.player.position = f.map.spawns("C")[0] + Vector2(80, 0)
+	assert_false(f.open_chest_at_player())
+	_free(f)
+	GameState.new_game()
+
+
+func test_equip_menu_lists_owned() -> void:
+	GameState.new_game()
+	GameState.open_chest(&"c1", &"greatsword")
+	var f = _field()
+	f.open_equip_menu()
+	assert_true(f.equip_menu.visible)
+	assert_eq(f.equip_menu.entry_ids(), [&"", &"longsword", &"greatsword"])
+	f.equip_menu.choose(&"greatsword")
+	assert_eq(GameState.swordsman().weapon.id, &"greatsword")
+	f.close_equip_menu()
+	assert_false(f.equip_menu.visible)
+	_free(f)
+	GameState.new_game()
+
+
+func test_equip_menu_targets_swordsman_anywhere() -> void:
+	GameState.new_game()
+	var p: Party = GameState.get_party()
+	p.begin_turn()
+	p.swap(2, 0)  # the Swordsman (ren) to the bench
+	var f = _field()
+	f.open_equip_menu()
+	f.equip_menu.choose(&"")
+	assert_true(GameState.swordsman().weapon == null)
+	_free(f)
+	GameState.new_game()
+
+
+func test_player_frozen_while_menu_open() -> void:
+	GameState.new_game()
+	var f = _field()
+	f.open_equip_menu()
+	assert_true(f.player.frozen)
+	f.close_equip_menu()
+	assert_false(f.player.frozen)
+	_free(f)
+	GameState.new_game()

@@ -17,6 +17,8 @@ var color := Color("#4a7bd1")
 var sprite := ""
 ## Sword drawn in the walker's right hand (Swordsman only), or null.
 var weapon: WeaponData
+## True while a menu is open: no walking, jumping or striking.
+var frozen := false
 var _strike_t := 0.0
 var _cooldown := 0.0
 
@@ -36,15 +38,15 @@ func _physics_process(delta: float) -> void:
 	if not is_inside_tree():
 		return
 	velocity.y += GRAVITY * delta
-	var dir := Input.get_axis("ui_left", "ui_right")
+	var dir := 0.0 if frozen else Input.get_axis("ui_left", "ui_right")
 	velocity.x = dir * SPEED
 	if dir != 0.0:
 		facing = 1 if dir > 0.0 else -1
-	if Input.is_action_just_pressed("action") and is_on_floor():
+	if not frozen and Input.is_action_just_pressed("action") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 	if Input.is_action_just_released("action") and velocity.y < 0.0:
 		velocity.y *= JUMP_CUT
-	if Input.is_action_just_pressed("strike") and _cooldown <= 0.0:
+	if not frozen and Input.is_action_just_pressed("strike") and _cooldown <= 0.0:
 		_strike_t = STRIKE_TIME
 		_cooldown = STRIKE_COOLDOWN
 	_strike_t = maxf(_strike_t - delta, 0.0)
