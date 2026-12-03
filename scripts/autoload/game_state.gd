@@ -19,6 +19,12 @@ var defeated: Dictionary = {}
 var player_position := Vector2.INF
 
 var encounter: Encounter
+## Swords the Swordsman owns. He starts with the Longsword.
+var owned_swords: Array[StringName] = [&"longsword"]
+## Chest id -> true once opened. Survives resting; only a new game closes them.
+var opened_chests: Dictionary = {}
+## Sword won by the last battle (shown on the victory screen), or &"".
+var last_reward: StringName = &""
 var encounter_enemy_id: StringName = &""
 ## BattleController.Advantage for the pending battle.
 var advantage: int = 0
@@ -27,7 +33,49 @@ var advantage: int = 0
 func get_party() -> Party:
 	if party == null:
 		party = Content.build_party()
+		var s := swordsman()
+		if s and owned_swords.has(&"longsword"):
+			s.weapon = Content.sword(&"longsword")
 	return party
+
+
+## The party member who uses swords, active or on the bench (null if none).
+func swordsman() -> Battler:
+	for b in get_party().all_members():
+		if b.data.uses_swords:
+			return b
+	return null
+
+
+## Equip an owned sword, or &"" for unarmed. Returns false if not owned.
+func equip_sword(id: StringName) -> bool:
+	var s := swordsman()
+	if s == null:
+		return false
+	if id == &"":
+		s.weapon = null
+		return true
+	if not owned_swords.has(id):
+		return false
+	s.weapon = Content.sword(id)
+	return true
+
+
+## Adds a sword. Returns false if it was already owned.
+func grant_sword(id: StringName) -> bool:
+	if owned_swords.has(id):
+		return false
+	owned_swords.append(id)
+	return true
+
+
+## Opens a chest once and takes its sword. Returns false if already opened.
+func open_chest(chest_id: StringName, sword_id: StringName) -> bool:
+	if opened_chests.has(chest_id):
+		return false
+	opened_chests[chest_id] = true
+	grant_sword(sword_id)
+	return true
 
 
 ## The character walking in the field: the chosen one if active and standing,
@@ -66,8 +114,11 @@ func start_encounter(enc: Encounter, enemy_id: StringName, adv: int, at: Vector2
 ## Victory: a regular enemy stays defeated until the next rest. Defeat keeps
 ## the encounter so a retry fights the same enemy.
 func finish_battle(victory: bool) -> void:
+	last_reward = &""
 	if not victory or encounter == null:
 		return
+	if encounter.id == &"warden" and grant_sword(&"wardens_edge"):
+		last_reward = &"wardens_edge"
 	if not encounter.is_boss:
 		defeated[encounter_enemy_id] = true
 	encounter = null
@@ -82,6 +133,9 @@ func is_defeated(enemy_id: StringName) -> bool:
 func new_game() -> void:
 	party = null
 	field_leader_id = &""
+	owned_swords = [&"longsword"]
+	opened_chests = {}
+	last_reward = &""
 	loss_assist = LossAssist.new()
 	last_boss_id = &""
 	rest()
