@@ -16,20 +16,21 @@ static func _within(d: float, window: float) -> bool:
 	return absf(d) <= window + EPS
 
 
-static func judge_attack(press_delta: float) -> AttackResult:
+## window_mult scales both windows (a sword can widen or tighten them).
+static func judge_attack(press_delta: float, window_mult := 1.0) -> AttackResult:
 	if is_inf(press_delta):
 		return AttackResult.NORMAL
-	if _within(press_delta, Tuning.ATTACK_PERFECT_WINDOW):
+	if _within(press_delta, Tuning.ATTACK_PERFECT_WINDOW * window_mult):
 		return AttackResult.PERFECT
-	if _within(press_delta, Tuning.ATTACK_GOOD_WINDOW):
+	if _within(press_delta, Tuning.ATTACK_GOOD_WINDOW * window_mult):
 		return AttackResult.GOOD
 	return AttackResult.NORMAL
 
 
-static func attack_mult(r: AttackResult) -> float:
+static func attack_mult(r: AttackResult, perfect_mult := Tuning.ATTACK_PERFECT_MULT) -> float:
 	match r:
 		AttackResult.PERFECT:
-			return Tuning.ATTACK_PERFECT_MULT
+			return perfect_mult
 		AttackResult.GOOD:
 			return Tuning.ATTACK_GOOD_MULT
 	return Tuning.ATTACK_NORMAL_MULT

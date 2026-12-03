@@ -90,7 +90,7 @@ func _apply_first_strike(striker: Battler) -> void:
 				break
 	if striker == null:
 		return
-	var dmg := DamageCalc.damage(striker.data.atk, 1.0, 1.0, boss.data.def)
+	var dmg := DamageCalc.damage(striker.attack_power(), 1.0, 1.0, boss.data.def)
 	opening_damage = mini(dmg, boss.hp - 1)
 	boss.take_damage(opening_damage)
 
@@ -115,6 +115,8 @@ func choose_attack() -> void:
 
 func choose_skill(skill: SkillData, target: Battler) -> bool:
 	if phase != Phase.PLAYER_CHOOSE or skill == null:
+		return false
+	if skill.requires_sword and actor.weapon == null:
 		return false
 	if actor.sp < skill.sp_cost or not _valid_skill_target(skill, target):
 		return false
@@ -181,7 +183,8 @@ func swap(active_idx: int, bench_idx: int) -> bool:
 func resolve_player_timing(press_delta: float) -> void:
 	if phase != Phase.PLAYER_TIMING:
 		return
-	_hit_boss(TimingJudge.judge_attack(press_delta))
+	var window := actor.weapon.window_mult if actor.weapon else 1.0
+	_hit_boss(TimingJudge.judge_attack(press_delta, window))
 	_end_party_turn()
 
 
@@ -212,10 +215,11 @@ func resolve_enemy_hit(hit_index: int, move: TimingJudge.Move, press_delta: floa
 		if TimingJudge.grants_counter(r):
 			target.add_sp(Tuning.SP_PER_PERFECT_PARRY)
 			if chain:
-				hits.append({ "attacker": target, "damage": DamageCalc.damage(target.data.atk, 1.0, 1.0, boss.data.def) })
+				hits.append({ "attacker": target, "damage": DamageCalc.damage(target.attack_power(), 1.0, 1.0, boss.data.def) })
 			elif not countered:
 				countered = true
-				var c := DamageCalc.counter_damage(target.data.atk, boss.data.def)
+				var counter_mult := target.weapon.counter_mult if target.weapon else 1.0
+				var c := DamageCalc.damage(target.attack_power(), 1.0, Tuning.COUNTER_MULT * counter_mult, boss.data.def)
 				boss.take_damage(c)
 				damage_dealt.emit(boss, c, "COUNTER")
 	if not hits.is_empty():
@@ -294,7 +298,8 @@ func _begin_enemy_turn() -> void:
 
 
 func _hit_boss(r: TimingJudge.AttackResult) -> void:
-	var dmg := DamageCalc.damage(actor.data.atk, _pending_power, TimingJudge.attack_mult(r), boss.data.def)
+	var perfect := actor.weapon.perfect_mult if actor.weapon else Tuning.ATTACK_PERFECT_MULT
+	var dmg := DamageCalc.damage(actor.attack_power(), _pending_power, TimingJudge.attack_mult(r, perfect), boss.data.def)
 	boss.take_damage(dmg)
 	damage_dealt.emit(boss, dmg, ATTACK_LABELS[r])
 	if _pending_is_basic:

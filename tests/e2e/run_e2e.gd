@@ -265,7 +265,7 @@ func chain_parry() -> void:
 				_hp_before = c.boss.hp
 				_expected = 0
 				for t in c.pending_targets:
-					_expected += DamageCalc.damage(t.data.atk, 1.0, 1.0, c.boss.data.def)
+					_expected += DamageCalc.damage(t.attack_power(), 1.0, 1.0, c.boss.data.def)
 				c.resolve_enemy_hit(0, TimingJudge.Move.PARRY, 0.0, false)
 				_step = 3
 		3:

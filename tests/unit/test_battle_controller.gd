@@ -416,3 +416,62 @@ func test_first_strike_uses_given_striker() -> void:
 	var b := _boss()
 	var c := BattleController.new(p, b, [_attack()], 1, -1, BattleController.Advantage.PARTY, {}, p.active[2])
 	assert_eq(c.opening_damage, DamageCalc.damage(30, 1.0, 1.0, 10))
+
+
+func _sword_party(sword: StringName) -> Party:
+	var p := _party()
+	p.active[0].data.uses_swords = true
+	p.active[0].weapon = Content.sword(sword) if sword != &"" else null
+	return p
+
+
+func _timed_hit(sword: StringName, delta: float) -> int:
+	var b := _boss()
+	var c := _ctrl(_sword_party(sword), b, [_attack()])
+	c.choose_attack()
+	c.resolve_player_timing(delta)
+	return 600 - b.hp
+
+
+func test_sabre_widens_perfect_window() -> void:
+	# 0.08 s is outside the normal 0.06 PERFECT window but inside 0.09 (x1.5).
+	assert_eq(_timed_hit(&"sabre", 0.08), DamageCalc.damage(21, 1.0, 1.5, 10))
+	assert_eq(_timed_hit(&"longsword", 0.08), DamageCalc.damage(23, 1.0, 1.2, 10))
+
+
+func test_greatsword_tightens_window() -> void:
+	# 0.05 s is PERFECT normally but GOOD with the 0.036 s window (x0.6).
+	assert_eq(_timed_hit(&"greatsword", 0.05), DamageCalc.damage(28, 1.0, 1.2, 10))
+
+
+func test_rapier_perfect_double() -> void:
+	assert_eq(_timed_hit(&"rapier", 0.0), DamageCalc.damage(20, 1.0, 2.0, 10))
+
+
+func test_unarmed_attack_weaker() -> void:
+	assert_eq(_timed_hit(&"", INF), DamageCalc.damage(16, 1.0, 1.0, 10))
+
+
+func test_unarmed_refuses_sword_skill() -> void:
+	var p := _sword_party(&"")
+	var b := _boss()
+	var c := _ctrl(p, b, [_attack()])
+	var sk: SkillData = p.active[0].data.skills[0]
+	sk.requires_sword = true
+	p.active[0].add_sp(5)
+	assert_false(c.choose_skill(sk, b))
+	assert_eq(p.active[0].sp, 5)
+	p.active[0].weapon = Content.sword(&"longsword")
+	assert_true(c.choose_skill(sk, b))
+
+
+func test_wardens_edge_counter_double() -> void:
+	var p := _party(1)
+	for m in p.active:
+		m.data.uses_swords = true
+		m.weapon = Content.sword(&"wardens_edge")
+	var b := _boss(50)
+	var c := _ctrl(p, b, [_attack()])
+	c.resolve_enemy_hit(0, M.PARRY, 0.0, false)
+	var t: Battler = p.active[0]
+	assert_eq(600 - b.hp, DamageCalc.damage(t.attack_power(), 1.0, Tuning.COUNTER_MULT * 2.0, 10))
