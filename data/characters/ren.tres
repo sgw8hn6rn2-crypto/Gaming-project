@@ -14,3 +14,4 @@ speed = 14
 skills = Array[ExtResource("2_7tuck")]([ExtResource("3_0h7dy")])
 color = Color(0.2901961, 0.48235294, 0.81960785, 1)
 sprite = "swordsman"
+uses_swords = true

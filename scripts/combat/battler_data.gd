@@ -13,3 +13,5 @@ extends Resource
 @export var color: Color = Color.WHITE
 ## Sprite id: art/characters/<sprite>_<west|east|south>.png. Empty = no art yet.
 @export var sprite: String = ""
+## Can equip swords (the Swordsman). Unarmed, they hit with fists (-4 attack).
+@export var uses_swords: bool = false

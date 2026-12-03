@@ -10,3 +10,4 @@ description = "Two quick slashes for 1.8x damage. Timed: press as the ring close
 sp_cost = 3
 power = 1.8
 timed = true
+requires_sword = true

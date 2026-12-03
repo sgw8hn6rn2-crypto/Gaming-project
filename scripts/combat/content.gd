@@ -81,3 +81,22 @@ static func sprite_texture(sprite_id: String, direction: String) -> Texture2D:
 	var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
 	_sprite_cache[path] = tex  # held for the whole game so it is never reloaded mid-draw
 	return tex
+
+
+const SWORD_IDS: Array[StringName] = [&"longsword", &"sabre", &"greatsword", &"rapier", &"wardens_edge"]
+
+
+## The Swordsman's swords. null for an unknown id.
+static func sword(id: StringName) -> WeaponData:
+	match id:
+		&"longsword":
+			return WeaponData.make(id, "Longsword", "A straight, balanced blade. +3 attack.", 3, 1.0, 1.5, 1.0, Color("#c9d3e0"))
+		&"sabre":
+			return WeaponData.make(id, "Sabre", "A curved, light blade. +1 attack, timing windows 50% wider.", 1, 1.5, 1.5, 1.0, Color("#e0c97a"))
+		&"greatsword":
+			return WeaponData.make(id, "Greatsword", "A huge, heavy blade. +8 attack, timing windows 40% tighter.", 8, 0.6, 1.5, 1.0, Color("#9aa6b4"))
+		&"rapier":
+			return WeaponData.make(id, "Rapier", "A thin, precise blade. PERFECT hits deal x2 damage.", 0, 1.0, 2.0, 1.0, Color("#e8eef6"))
+		&"wardens_edge":
+			return WeaponData.make(id, "Warden's Edge", "The Warden's dark blade. +5 attack, perfect-parry counters deal double.", 5, 1.0, 1.5, 2.0, Color("#ff4a4a"))
+	return null

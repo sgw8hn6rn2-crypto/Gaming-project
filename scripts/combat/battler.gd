@@ -6,11 +6,25 @@ var data: BattlerData
 var hp: int
 var sp: int = 0
 var gauge: float = 0.0
+## Equipped sword, or null (unarmed). Only used by characters with uses_swords.
+var weapon: WeaponData
 
 
 func _init(d: BattlerData) -> void:
 	data = d
 	hp = d.max_hp
+
+
+const UNARMED_PENALTY := 4
+
+
+## Attack including the sword (or the unarmed penalty for sword users).
+func attack_power() -> int:
+	if not data.uses_swords:
+		return data.atk
+	if weapon == null:
+		return maxi(data.atk - UNARMED_PENALTY, 1)
+	return data.atk + weapon.atk_bonus
 
 
 func is_ko() -> bool:

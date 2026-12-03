@@ -16,3 +16,5 @@ enum Effect { DAMAGE, HEAL, REVIVE }
 @export var effect: Effect = Effect.DAMAGE
 ## Timed skills show the attack timing prompt.
 @export var timed: bool = false
+## Needs a sword equipped (Swordsman skills).
+@export var requires_sword: bool = false
