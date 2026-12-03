@@ -56,3 +56,28 @@ static func encounter(id: StringName) -> Encounter:
 		&"shade":
 			return Encounter.make(&"shade", shade(), shade_attacks(), false)
 	return Encounter.make(&"warden", warden(), warden_attacks(), true)
+
+
+static var _sprite_cache: Dictionary = {}
+
+
+## Loads every direction of these sprites now. Call it while a scene is being
+## set up: a texture loaded for the first time inside _draw() renders as a
+## white box in the Compatibility renderer.
+static func warm_sprites(sprite_ids: Array) -> void:
+	for id in sprite_ids:
+		for direction in ["west", "east", "south"]:
+			sprite_texture(id, direction)
+
+
+## Character art for a sprite id and direction ("west", "east", "south"),
+## or null when there is no art yet.
+static func sprite_texture(sprite_id: String, direction: String) -> Texture2D:
+	if sprite_id == "":
+		return null
+	var path := "res://art/characters/%s_%s.png" % [sprite_id, direction]
+	if _sprite_cache.has(path):
+		return _sprite_cache[path]
+	var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	_sprite_cache[path] = tex  # held for the whole game so it is never reloaded mid-draw
+	return tex

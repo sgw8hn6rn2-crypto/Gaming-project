@@ -11,3 +11,4 @@ max_hp = 140
 atk = 18
 def = 6
 color = Color(0.35686275, 0.24705882, 0.47843137, 1)
+sprite = "shade"

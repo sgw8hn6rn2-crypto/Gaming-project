@@ -9,5 +9,7 @@ extends Resource
 @export var def: int = 5
 @export var speed: int = 10
 @export var skills: Array[SkillData] = []
-## Placeholder sprite color.
+## Placeholder sprite color (used when there is no sprite yet).
 @export var color: Color = Color.WHITE
+## Sprite id: art/characters/<sprite>_<west|east|south>.png. Empty = no art yet.
+@export var sprite: String = ""

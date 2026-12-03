@@ -12,3 +12,4 @@ atk = 26
 def = 10
 speed = 11
 color = Color(0.41960785, 0.41960785, 0.47843137, 1)
+sprite = "warden"

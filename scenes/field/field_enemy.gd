@@ -15,6 +15,7 @@ var field: Node
 var home_x := 0.0
 var dir := 1
 var color := Color("#5b3f7a")
+var sprite := ""
 var _t := 0.0
 
 
@@ -79,6 +80,10 @@ func _check_contact(p) -> void:
 
 func _draw() -> void:
 	var bob := sin(_t * 6.0) * 1.0
+	var tex := Content.sprite_texture(sprite, "east" if dir > 0 else "west")
+	if tex:
+		draw_texture(tex, Vector2(-tex.get_width() / 2.0, 2 - tex.get_height() + bob).round())
+		return
 	draw_rect(Rect2(Vector2(-SIZE.x / 2, -SIZE.y + bob), SIZE), color)
 	draw_rect(Rect2(Vector2(-4, -SIZE.y + 4 + bob), Vector2(2, 2)), Color("#ff5252"))
 	draw_rect(Rect2(Vector2(2, -SIZE.y + 4 + bob), Vector2(2, 2)), Color("#ff5252"))

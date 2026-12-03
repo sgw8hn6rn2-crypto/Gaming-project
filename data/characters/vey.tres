@@ -7,10 +7,10 @@
 [resource]
 script = ExtResource("1_6bhdl")
 id = &"vey"
-display_name = "Vey"
+display_name = "Gambler"
 max_hp = 85
 atk = 20
 def = 8
 speed = 15
 skills = Array[ExtResource("2_g575c")]([ExtResource("3_5230c")])
-color = Color(0.24705882, 0.7019608, 0.7019608, 1)
+color = Color(0.8509804, 0.3254902, 0.30980393, 1)

@@ -45,3 +45,32 @@ func test_every_skill_has_a_description() -> void:
 		var d: BattlerData = load("res://data/characters/%s.tres" % id)
 		for s in d.skills:
 			assert_true(s.description.length() > 10, "%s needs a description" % s.id)
+
+
+func test_role_names_and_sprites() -> void:
+	var expect := {
+		"kael": ["Lancer", "shield_lance"], "mira": ["Cook", "cook"],
+		"ren": ["Swordsman", "swordsman"], "tess": ["Gunblade", "gunblade"],
+		"oda": ["Musician", ""], "vey": ["Gambler", ""],
+	}
+	for id in expect:
+		var d: BattlerData = load("res://data/characters/%s.tres" % id)
+		assert_eq(d.display_name, expect[id][0])
+		assert_eq(d.sprite, expect[id][1])
+
+
+func test_sprites_load_for_both_directions() -> void:
+	for sprite_id in ["swordsman", "gunblade", "shield_lance", "cook", "shade", "warden"]:
+		for dir in ["west", "east"]:
+			var t := Content.sprite_texture(sprite_id, dir)
+			assert_true(t != null, "%s_%s" % [sprite_id, dir])
+
+
+func test_missing_sprite_is_null_not_error() -> void:
+	assert_true(Content.sprite_texture("", "west") == null)
+	assert_true(Content.sprite_texture("musician", "west") == null)
+
+
+func test_enemies_have_sprites() -> void:
+	assert_eq(Content.shade().sprite, "shade")
+	assert_eq(Content.warden().sprite, "warden")

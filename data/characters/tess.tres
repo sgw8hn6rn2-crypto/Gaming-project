@@ -7,9 +7,10 @@
 [resource]
 script = ExtResource("1_cmq8w")
 id = &"tess"
-display_name = "Tess"
+display_name = "Gunblade"
 max_hp = 90
 atk = 24
 def = 7
 skills = Array[ExtResource("2_35muj")]([ExtResource("3_fbj8b")])
-color = Color(0.8509804, 0.3254902, 0.30980393, 1)
+color = Color(0.24705882, 0.7019608, 0.78431374, 1)
+sprite = "gunblade"

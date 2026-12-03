@@ -7,10 +7,11 @@
 [resource]
 script = ExtResource("1_yd5t5")
 id = &"kael"
-display_name = "Kael"
+display_name = "Lancer"
 max_hp = 140
 atk = 18
 def = 14
 speed = 9
 skills = Array[ExtResource("2_33ts4")]([ExtResource("3_6s5ts")])
-color = Color(0.2901961, 0.48235294, 0.81960785, 1)
+color = Color(0.5411765, 0.41960785, 0.81960785, 1)
+sprite = "shield_lance"

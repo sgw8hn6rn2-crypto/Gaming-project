@@ -8,10 +8,11 @@
 [resource]
 script = ExtResource("1_yjxfq")
 id = &"mira"
-display_name = "Mira"
+display_name = "Cook"
 max_hp = 95
 atk = 16
 def = 8
 speed = 12
 skills = Array[ExtResource("2_u24sr")]([ExtResource("3_ejsdt"), ExtResource("4_oud6q")])
-color = Color(0.8862745, 0.7529412, 0.26666668, 1)
+color = Color(0.9098039, 0.5882353, 0.22745098, 1)
+sprite = "cook"

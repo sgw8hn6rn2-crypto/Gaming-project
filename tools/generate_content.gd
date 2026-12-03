@@ -20,7 +20,7 @@ func _skill(id: String, name: String, cost: int, power: float, target: int, effe
 	return load("res://data/skills/%s.tres" % id)
 
 
-func _char(id: String, name: String, hp: int, atk: int, def: int, spd: int, skills: Array, color: Color) -> void:
+func _char(id: String, name: String, hp: int, atk: int, def: int, spd: int, skills: Array, color: Color, sprite := "") -> void:
 	var d := BattlerData.new()
 	d.id = StringName(id)
 	d.display_name = name
@@ -30,6 +30,7 @@ func _char(id: String, name: String, hp: int, atk: int, def: int, spd: int, skil
 	d.speed = spd
 	d.skills.assign(skills)
 	d.color = color
+	d.sprite = sprite
 	_save(d, "res://data/characters/%s.tres" % id)
 
 
@@ -61,12 +62,12 @@ func _initialize() -> void:
 	var rally := _skill("rally", "Rally", 3, 0.2, SkillData.Target.ALL_ALLIES, SkillData.Effect.HEAL, false, "Heal every active ally for 20% of their max HP.")
 	var pierce := _skill("pierce", "Pierce", 2, 1.5, SkillData.Target.ENEMY, SkillData.Effect.DAMAGE, true, "A precise thrust for 1.5x damage. Timed: press as the ring closes.")
 
-	_char("kael", "Kael", 140, 18, 14, 9, [bash], Color("#4a7bd1"))
-	_char("mira", "Mira", 95, 16, 8, 12, [mend, light], Color("#e2c044"))
-	_char("ren", "Ren", 100, 22, 9, 14, [twin], Color("#3fb36b"))
-	_char("tess", "Tess", 90, 24, 7, 10, [flare], Color("#d9534f"))
-	_char("oda", "Oda", 130, 19, 13, 8, [rally], Color("#8a6bd1"))
-	_char("vey", "Vey", 85, 20, 8, 15, [pierce], Color("#3fb3b3"))
+	_char("kael", "Lancer", 140, 18, 14, 9, [bash], Color("#8a6bd1"), "shield_lance")
+	_char("mira", "Cook", 95, 16, 8, 12, [mend, light], Color("#e8963a"), "cook")
+	_char("ren", "Swordsman", 100, 22, 9, 14, [twin], Color("#4a7bd1"), "swordsman")
+	_char("tess", "Gunblade", 90, 24, 7, 10, [flare], Color("#3fb3c8"), "gunblade")
+	_char("oda", "Musician", 130, 19, 13, 8, [rally], Color("#3fb36b"))
+	_char("vey", "Gambler", 85, 20, 8, 15, [pierce], Color("#d9534f"))
 
 	var w := BattlerData.new()
 	w.id = &"warden"
@@ -76,6 +77,7 @@ func _initialize() -> void:
 	w.def = 10
 	w.speed = 11
 	w.color = Color("#6b6b7a")
+	w.sprite = "warden"
 	_save(w, "res://data/bosses/warden.tres")
 
 	_attack("crushing_swing", "Crushing Swing", 1.6, [1.2], false, 3, "The Warden raises its hammer...")
@@ -89,6 +91,7 @@ func _initialize() -> void:
 	s.def = 6
 	s.speed = 10
 	s.color = Color("#5b3f7a")
+	s.sprite = "shade"
 	_save(s, "res://data/bosses/shade.tres")
 	_attack("shade_lunge", "Lunge", 1.2, [0.9], false, 3, "The Shade coils to lunge...", "shade_attacks")
 	_attack("shade_twin_slash", "Twin Slash", 0.7, [0.7, 1.0], false, 2, "The Shade raises both claws!", "shade_attacks")

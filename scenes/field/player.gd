@@ -13,6 +13,8 @@ const STRIKE_SIZE := Vector2(16, 14)
 
 var facing := 1
 var color := Color("#4a7bd1")
+## Sprite id of the walking character ("" = coloured box).
+var sprite := ""
 var _strike_t := 0.0
 var _cooldown := 0.0
 
@@ -63,8 +65,12 @@ func strike_rect() -> Rect2:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2(-SIZE.x / 2, -SIZE.y), SIZE), color)
-	draw_rect(Rect2(Vector2(-4 + facing * 2, -SIZE.y + 4), Vector2(3, 3)), Color.WHITE)
+	var tex := Content.sprite_texture(sprite, "east" if facing > 0 else "west")
+	if tex:
+		draw_texture(tex, Vector2(-tex.get_width() / 2.0, 2 - tex.get_height()).round())
+	else:
+		draw_rect(Rect2(Vector2(-SIZE.x / 2, -SIZE.y), SIZE), color)
+		draw_rect(Rect2(Vector2(-4 + facing * 2, -SIZE.y + 4), Vector2(3, 3)), Color.WHITE)
 	if _strike_t > 0.0:
 		var r := strike_rect()
 		draw_rect(Rect2(r.position - position, r.size), Color(1, 1, 0.6, 0.8), false, 1.0)

@@ -87,6 +87,9 @@ func _ready() -> void:
 	party = GameState.get_party()
 	party.reset_for_battle()
 	boss = Battler.new(encounter.enemy)
+	var art: Array = party.all_members().map(func(m: Battler) -> String: return m.data.sprite)
+	art.append(boss.data.sprite)
+	Content.warm_sprites(art)
 	var start_hp: int = GameState.pending_boss_start_hp if encounter.is_boss else -1
 	GameState.pending_boss_start_hp = -1
 	var striker: Battler = GameState.field_leader()
@@ -471,39 +474,53 @@ func _draw() -> void:
 	if ctrl == null:
 		return
 	var font := get_theme_default_font()
-	# Boss
+	# Boss: its art faces east (toward the party), standing on the floor.
 	var br := Rect2(BOSS_RECT.position + _boss_offset, BOSS_RECT.size)
-	var bcol := boss.data.color
-	if _flash.has(boss):
-		bcol = Color.WHITE
+	var boss_tex := Content.sprite_texture(boss.data.sprite, "east")
 	if not boss.is_ko():
-		draw_rect(br, bcol)
-		draw_rect(Rect2(br.position + Vector2(10, 14), Vector2(8, 6)), Color("#ff5252"))
-		draw_rect(Rect2(br.position + Vector2(36, 14), Vector2(8, 6)), Color("#ff5252"))
+		if boss_tex:
+			var bpos := Vector2(br.get_center().x - boss_tex.get_width() / 2.0, FLOOR_Y + 2 - boss_tex.get_height()) + _boss_offset * Vector2(1, 0)
+			draw_texture(boss_tex, bpos.round(), Color(4, 4, 4) if _flash.has(boss) else Color.WHITE)
+		else:
+			draw_rect(br, Color.WHITE if _flash.has(boss) else boss.data.color)
+			draw_rect(Rect2(br.position + Vector2(10, 14), Vector2(8, 6)), Color("#ff5252"))
+			draw_rect(Rect2(br.position + Vector2(36, 14), Vector2(8, 6)), Color("#ff5252"))
 	draw_string(font, Vector2(BOSS_RECT.position.x, BOSS_RECT.position.y - 6), boss.data.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color.WHITE)
 	var pct := float(boss.hp) / boss.data.max_hp
 	var hp_y := FLOOR_Y + 6
 	draw_rect(Rect2(BOSS_RECT.position.x, hp_y, BOSS_RECT.size.x, 4), Color(0.2, 0.2, 0.2))
 	draw_rect(Rect2(BOSS_RECT.position.x, hp_y, BOSS_RECT.size.x * pct, 4), Color("#ef5350"))
 	draw_string(font, Vector2(BOSS_RECT.end.x + 4, hp_y + 5), "%d/%d" % [boss.hp, boss.data.max_hp], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.8, 0.8, 0.8))
-	# Party
+	# Party: art faces west (toward the enemy). The slot rect marks the feet.
 	for i in party.active.size():
 		var b := party.active[i]
 		var r := _drawn_slot_rect(i)
-		var col := b.data.color
-		if b.is_ko():
-			col = Color(0.3, 0.3, 0.3)
-			r = Rect2(r.position + Vector2(-4, r.size.y - 8), Vector2(r.size.y, 8))
-		if _flash.has(b):
-			col = Color.WHITE
-		draw_rect(r, col)
+		var tex := Content.sprite_texture(b.data.sprite, "west")
+		var body := Rect2(r.get_center().x - 16, r.end.y - 44, 32, 44) if tex else r
+		if tex:
+			var mod := Color.WHITE
+			if b.is_ko():
+				mod = Color(0.35, 0.35, 0.4, 0.6)
+			elif _flash.has(b):
+				mod = Color(4, 4, 4)
+			var pos := Vector2(r.get_center().x - tex.get_width() / 2.0, r.end.y + 2 - tex.get_height())
+			draw_texture(tex, pos.round(), mod)
+		else:
+			var col := b.data.color
+			if b.is_ko():
+				col = Color(0.3, 0.3, 0.3)
+				body = Rect2(r.position + Vector2(-4, r.size.y - 8), Vector2(r.size.y, 8))
+			if _flash.has(b):
+				col = Color.WHITE
+			draw_rect(body, col)
 		if b == ctrl.actor and ctrl.phase != BattleController.Phase.ENEMY_DEFENSE:
-			draw_rect(r.grow(2), Color.YELLOW, false, 1.0)
+			var top := Vector2(body.get_center().x, body.position.y - 6)
+			draw_colored_polygon(PackedVector2Array([top + Vector2(-4, -5), top + Vector2(4, -5), top]), Color.YELLOW)
 		if _mode == Mode.DEFENSE and ctrl.pending_targets.has(b):
 			var blink := int(Time.get_ticks_msec() / 120) % 2 == 0
 			if blink:
-				draw_rect(r.grow(3), Color("#ff5252"), false, 1.0)
-		draw_string(font, Vector2(r.position.x - 6, FLOOR_Y + 12), b.data.display_name, HORIZONTAL_ALIGNMENT_CENTER, 32, 8, Color.WHITE)
+				draw_rect(body.grow(3), Color("#ff5252"), false, 1.0)
+		draw_string(font, Vector2(r.get_center().x - 30, FLOOR_Y + 12), b.data.display_name, HORIZONTAL_ALIGNMENT_CENTER, 60, 8, Color.WHITE)
 	_draw_flyers()
 
 

@@ -26,6 +26,9 @@ var _font: Font
 
 func _ready() -> void:
 	_font = ThemeDB.fallback_font
+	var art: Array = GameState.get_party().all_members().map(func(m: Battler) -> String: return m.data.sprite)
+	art.append(Content.shade().sprite)
+	Content.warm_sprites(art)
 	_build_collision()
 	_spawn_player()
 	_spawn_enemies()
@@ -60,6 +63,7 @@ func _spawn_player() -> void:
 	player = CharacterBody2D.new()
 	player.set_script(load(PLAYER_SCRIPT))
 	player.color = GameState.field_leader().data.color
+	player.sprite = GameState.field_leader().data.sprite
 	var at: Vector2 = GameState.player_position
 	player.position = map.spawns("S")[0] if at == Vector2.INF else at
 	add_child(player)
@@ -76,6 +80,7 @@ func _spawn_enemies() -> void:
 		e.enemy_id = ids[i]
 		e.field = self
 		e.home_x = spots[i].x
+		e.sprite = Content.shade().sprite
 		e.position = spots[i]
 		add_child(e)
 		enemies[ids[i]] = e
@@ -148,6 +153,7 @@ func switch_character() -> void:
 	GameState.cycle_field_leader()
 	var leader: Battler = GameState.field_leader()
 	player.color = leader.data.color
+	player.sprite = leader.data.sprite
 	player.queue_redraw()
 	show_message(leader.data.display_name)
 

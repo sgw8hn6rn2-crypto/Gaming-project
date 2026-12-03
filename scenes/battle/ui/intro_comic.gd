@@ -24,6 +24,10 @@ var _playing := false
 func play(play_kind: String, data: BattlerData, text: String) -> void:
 	kind = play_kind
 	sprite_data = data
+	var art: Array = sprites.map(func(d: BattlerData) -> String: return d.sprite)
+	if data:
+		art.append(data.sprite)
+	Content.warm_sprites(art)
 	title = text
 	_t = 0.0
 	_playing = true
@@ -83,6 +87,16 @@ func _draw() -> void:
 	if sprite_data:
 		var big := Vector2(78, 110) if not ambush else Vector2(110, 124)
 		var pos := Vector2(w * (0.30 if not ambush else 0.68), h * 0.55) - big / 2 + off
+		var tex := Content.sprite_texture(sprite_data.sprite, "south")
+		if tex:
+			# Art scaled up by a whole number, bottom-centred in the sprite box.
+			var k := floorf(minf(big.x * 1.6 / tex.get_width(), big.y * 1.4 / tex.get_height()))
+			var ts := tex.get_size() * maxf(k, 1.0)
+			var tpos := Vector2(pos.x + big.x / 2 - ts.x / 2, pos.y + big.y - ts.y + 10)
+			draw_texture_rect(tex, Rect2(tpos + Vector2(5, 5), ts), false, Color(0, 0, 0, 0.45 * fade))
+			draw_texture_rect(tex, Rect2(tpos, ts), false, Color(1, 1, 1, fade))
+			_draw_shout(fade, off, ambush)
+			return
 		draw_rect(Rect2(pos + Vector2(5, 5), big), Color(0, 0, 0, 0.5 * fade))
 		draw_rect(Rect2(pos, big), Color(sprite_data.color, fade))
 		draw_rect(Rect2(pos, big), Color(0, 0, 0, fade), false, 3.0)
@@ -91,9 +105,13 @@ func _draw() -> void:
 			draw_rect(Rect2(pos + Vector2(big.x * 0.62, big.y * 0.2), Vector2(14, 10)), Color(Color("#ff2a2a"), fade))
 		else:
 			draw_rect(Rect2(pos + Vector2(big.x * 0.55, big.y * 0.18), Vector2(10, 10)), Color(1, 1, 1, fade))
-	# Big shouted text with a burst behind it.
-	var text_x := w * (0.48 if not ambush else 0.05)
-	var text_pos := Vector2(text_x, h * 0.42) + off
+	_draw_shout(fade, off, ambush)
+
+
+## Big shouted text with a burst behind it.
+func _draw_shout(fade: float, off: Vector2, ambush: bool) -> void:
+	var text_x := size.x * (0.48 if not ambush else 0.05)
+	var text_pos := Vector2(text_x, size.y * 0.42) + off
 	_draw_burst(text_pos + Vector2(110, -10), Color(Color("#ff3b3b") if ambush else Color("#ffd400"), fade))
 	_outlined_text(text_pos, title, 32, Color(1, 1, 1, fade), 240)
 
@@ -124,6 +142,11 @@ func _draw_chain(fade: float, slide: float, shake: Vector2) -> void:
 		var d: BattlerData = sprites[i]
 		var pos := Vector2((w - total) / 2 + i * (big.x + gap), h * 0.42) + Vector2(0, (1.0 - appear) * 20) + off
 		draw_rect(Rect2(pos + Vector2(4, 4), big), Color(0, 0, 0, 0.5 * fade))
+		var ctex := Content.sprite_texture(d.sprite, "south")
+		if ctex:
+			var cs := ctex.get_size() * 2.0
+			draw_texture_rect(ctex, Rect2(pos + Vector2(big.x / 2 - cs.x / 2, big.y - cs.y + 6), cs), false, Color(1, 1, 1, fade))
+			continue
 		draw_rect(Rect2(pos, big), Color(d.color, fade))
 		draw_rect(Rect2(pos, big), Color(0, 0, 0, fade), false, 3.0)
 		draw_rect(Rect2(pos + Vector2(big.x * 0.55, big.y * 0.16), Vector2(8, 8)), Color(1, 1, 1, fade))
