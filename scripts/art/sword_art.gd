@@ -50,10 +50,20 @@ static func draw_offset(view: String) -> Vector2:
 
 
 ## Draws the sword for a sprite drawn at sprite_pos in the given view.
-static func draw_in_hand(ci: CanvasItem, id: StringName, view: String, sprite_pos: Vector2, modulate := Color.WHITE) -> void:
+## angle swings it around his hand (Anim.swing_angle); mirrored for the
+## right-facing view so a swing always cuts toward where he faces.
+static func draw_in_hand(ci: CanvasItem, id: StringName, view: String, sprite_pos: Vector2, modulate := Color.WHITE, angle := 0.0) -> void:
 	var tex := texture(id, blade_left(view))
-	if tex:
+	if tex == null:
+		return
+	if is_zero_approx(angle):
 		ci.draw_texture(tex, (sprite_pos + draw_offset(view)).round(), modulate)
+		return
+	var hand := (sprite_pos + hand_offset(view)).round()
+	var signed := -angle if blade_left(view) else angle
+	ci.draw_set_transform(hand, signed, Vector2.ONE)
+	ci.draw_texture(tex, draw_offset(view) - hand_offset(view), modulate)
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## Builds every sword now (call during scene setup, never first inside _draw).

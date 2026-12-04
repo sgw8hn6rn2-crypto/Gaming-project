@@ -50,6 +50,7 @@ var _hit_sampled: Array[bool] = []
 var _hit_resolved: Array[bool] = []
 var _flash: Dictionary = {}  # Battler -> seconds left
 var _pos_x: Dictionary = {}  # Battler -> drawn x (animates toward its spot)
+var _strikes: Dictionary = {}  # Battler -> time its strike dash starts (Anim timing)
 var _boss_offset := Vector2.ZERO
 var _debug_preset := 0
 var _victory_wait := false
@@ -199,6 +200,8 @@ func _on_phase_changed(p: BattleController.Phase) -> void:
 		BattleController.Phase.PLAYER_TIMING:
 			_mode = Mode.ATTACK_TIMING
 			_t0 = _now()
+			# Dash in so the blow lands exactly as the timing ring closes.
+			_strikes[ctrl.actor] = _t0 + ATTACK_IMPACT - Anim.DASH
 			_attack_press = -1.0
 			_message.text = "Press when the ring closes!"
 		BattleController.Phase.ENEMY_DEFENSE:
@@ -481,9 +484,13 @@ func _draw() -> void:
 	# Boss: its art faces east (toward the party), standing on the floor.
 	var br := Rect2(BOSS_RECT.position + _boss_offset, BOSS_RECT.size)
 	var boss_tex := Content.sprite_texture(boss.data.sprite, "south-east")
+	var now := _now()
 	if not boss.is_ko():
 		if boss_tex:
 			var bpos := Vector2(br.get_center().x - boss_tex.get_width() / 2.0, FLOOR_Y + 2 - boss_tex.get_height()) + _boss_offset * Vector2(1, 0)
+			# Idle: the Warden heaves slowly, smaller foes float.
+			var floaty := 2.0 if boss_tex.get_height() < 64 else 1.0
+			bpos.y += Anim.idle_bob(now, 0.3, 1.4) * floaty
 			draw_texture(boss_tex, bpos.round(), Color(4, 4, 4) if _flash.has(boss) else Color.WHITE)
 		else:
 			draw_rect(br, Color.WHITE if _flash.has(boss) else boss.data.color)
@@ -508,12 +515,24 @@ func _draw() -> void:
 			elif _flash.has(b):
 				mod = Color(4, 4, 4)
 			var pos := Vector2(r.get_center().x - tex.get_width() / 2.0, r.end.y + 2 - tex.get_height())
+			# Strike: dash to the enemy, swing, spring back. Otherwise breathe.
+			var e: float = now - _strikes[b] if _strikes.has(b) else -1.0
+			if e > Anim.TOTAL:
+				_strikes.erase(b)
+			var reach := Anim.strike_reach(e)
+			pos.x = lerpf(pos.x, BOSS_RECT.end.x - 4.0, reach)
+			if reach == 0.0 and not b.is_ko():
+				pos.y += Anim.idle_bob(now, i * 1.7)
+			body = Rect2(pos + Vector2(8, 4), Vector2(32, 44))
 			var view := "south-west"
+			var swing := Anim.swing_angle(e)
 			if b.weapon and SwordArt.behind_body(view):
-				SwordArt.draw_in_hand(self, b.weapon.id, view, pos, mod)
+				SwordArt.draw_in_hand(self, b.weapon.id, view, pos, mod, swing)
 			draw_texture(tex, pos.round(), mod)
 			if b.weapon and not SwordArt.behind_body(view):
-				SwordArt.draw_in_hand(self, b.weapon.id, view, pos, mod)
+				SwordArt.draw_in_hand(self, b.weapon.id, view, pos, mod, swing)
+			if Anim.slash_visible(e):
+				Anim.draw_slash(self, BOSS_RECT.get_center() + Vector2(10, 0), true, (e - Anim.DASH) / Anim.HOLD, 28.0)
 		else:
 			var col := b.data.color
 			if b.is_ko():

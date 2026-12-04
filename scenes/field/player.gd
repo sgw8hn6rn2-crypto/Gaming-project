@@ -19,6 +19,9 @@ var sprite := ""
 var weapon: WeaponData
 ## True while a menu is open: no walking, jumping or striking.
 var frozen := false
+var _t := 0.0
+## Seconds since the strike started, or -1 when not striking (drives Anim).
+var _strike_e := -1.0
 var _strike_t := 0.0
 var _cooldown := 0.0
 
@@ -49,7 +52,13 @@ func _physics_process(delta: float) -> void:
 	if not frozen and Input.is_action_just_pressed("strike") and _cooldown <= 0.0:
 		_strike_t = STRIKE_TIME
 		_cooldown = STRIKE_COOLDOWN
+		_strike_e = 0.0
 	_strike_t = maxf(_strike_t - delta, 0.0)
+	_t += delta
+	if _strike_e >= 0.0:
+		_strike_e += delta
+		if _strike_e > Anim.TOTAL:
+			_strike_e = -1.0
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	move_and_slide()
 	queue_redraw()
@@ -73,14 +82,21 @@ func _draw() -> void:
 	var tex := Content.sprite_texture(sprite, view)
 	if tex:
 		var pos := Vector2(-tex.get_width() / 2.0, 2 - tex.get_height()).round()
+		# The field strike skips the dash: it starts at the swing.
+		var e := _strike_e + Anim.DASH if _strike_e >= 0.0 else -1.0
+		var striking := Anim.slash_visible(e)
+		if striking:
+			pos.x += facing * 3  # lean into the blow
+		elif is_on_floor() and is_zero_approx(velocity.x):
+			pos.y += Anim.idle_bob(_t, 0.0)
+		var swing := Anim.swing_angle(e)
 		if weapon and SwordArt.behind_body(view):
-			SwordArt.draw_in_hand(self, weapon.id, view, pos)
+			SwordArt.draw_in_hand(self, weapon.id, view, pos, Color.WHITE, swing)
 		draw_texture(tex, pos)
 		if weapon and not SwordArt.behind_body(view):
-			SwordArt.draw_in_hand(self, weapon.id, view, pos)
+			SwordArt.draw_in_hand(self, weapon.id, view, pos, Color.WHITE, swing)
+		if striking:
+			Anim.draw_slash(self, Vector2(facing * 20, -22), facing < 0, (e - Anim.DASH) / Anim.HOLD, 14.0)
 	else:
 		draw_rect(Rect2(Vector2(-SIZE.x / 2, -SIZE.y), SIZE), color)
 		draw_rect(Rect2(Vector2(-4 + facing * 2, -SIZE.y + 4), Vector2(3, 3)), Color.WHITE)
-	if _strike_t > 0.0:
-		var r := strike_rect()
-		draw_rect(Rect2(r.position - position, r.size), Color(1, 1, 0.6, 0.8), false, 1.0)
