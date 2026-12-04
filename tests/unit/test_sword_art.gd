@@ -30,9 +30,11 @@ func test_facing_mirrors() -> void:
 	assert_eq(l.get_data(), r.get_data())
 
 
-func test_hand_offsets() -> void:
-	assert_eq(SwordArt.hand_offset(true), Vector2(29, 27))
-	assert_eq(SwordArt.hand_offset(false), Vector2(18, 27))
+func test_three_quarter_views() -> void:
+	assert_eq(SwordArt.hand_offset("south-west"), Vector2(20, 26))
+	assert_eq(SwordArt.hand_offset("south-east"), Vector2(19, 25))
+	assert_false(SwordArt.behind_body("south-west"), "facing the viewer's left, the right hand is in front")
+	assert_true(SwordArt.behind_body("south-east"), "facing right, the right hand is the far one")
 
 
 func test_greatsword_longer_than_rapier_wider() -> void:

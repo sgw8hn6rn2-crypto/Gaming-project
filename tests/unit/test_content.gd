@@ -61,7 +61,7 @@ func test_role_names_and_sprites() -> void:
 
 func test_sprites_load_for_both_directions() -> void:
 	for sprite_id in ["swordsman", "gunblade", "shield_lance", "cook", "shade", "warden"]:
-		for dir in ["west", "east"]:
+		for dir in ["south-west", "south-east", "south"]:
 			var t := Content.sprite_texture(sprite_id, dir)
 			assert_true(t != null, "%s_%s" % [sprite_id, dir])
 

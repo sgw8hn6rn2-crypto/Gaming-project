@@ -80,7 +80,7 @@ func _check_contact(p) -> void:
 
 func _draw() -> void:
 	var bob := sin(_t * 6.0) * 1.0
-	var tex := Content.sprite_texture(sprite, "east" if dir > 0 else "west")
+	var tex := Content.sprite_texture(sprite, "south-east" if dir > 0 else "south-west")
 	if tex:
 		draw_texture(tex, Vector2(-tex.get_width() / 2.0, 2 - tex.get_height() + bob).round())
 		return

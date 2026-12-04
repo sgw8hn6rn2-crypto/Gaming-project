@@ -480,7 +480,7 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	# Boss: its art faces east (toward the party), standing on the floor.
 	var br := Rect2(BOSS_RECT.position + _boss_offset, BOSS_RECT.size)
-	var boss_tex := Content.sprite_texture(boss.data.sprite, "east")
+	var boss_tex := Content.sprite_texture(boss.data.sprite, "south-east")
 	if not boss.is_ko():
 		if boss_tex:
 			var bpos := Vector2(br.get_center().x - boss_tex.get_width() / 2.0, FLOOR_Y + 2 - boss_tex.get_height()) + _boss_offset * Vector2(1, 0)
@@ -499,7 +499,7 @@ func _draw() -> void:
 	for i in party.active.size():
 		var b := party.active[i]
 		var r := _drawn_slot_rect(i)
-		var tex := Content.sprite_texture(b.data.sprite, "west")
+		var tex := Content.sprite_texture(b.data.sprite, "south-west")
 		var body := Rect2(r.get_center().x - 16, r.end.y - 44, 32, 44) if tex else r
 		if tex:
 			var mod := Color.WHITE
@@ -508,10 +508,12 @@ func _draw() -> void:
 			elif _flash.has(b):
 				mod = Color(4, 4, 4)
 			var pos := Vector2(r.get_center().x - tex.get_width() / 2.0, r.end.y + 2 - tex.get_height())
+			var view := "south-west"
+			if b.weapon and SwordArt.behind_body(view):
+				SwordArt.draw_in_hand(self, b.weapon.id, view, pos, mod)
 			draw_texture(tex, pos.round(), mod)
-			if b.weapon:
-				var sword := SwordArt.texture(b.weapon.id, true)
-				draw_texture(sword, (pos + SwordArt.hand_offset(true) - Vector2(SwordArt.GRIP)).round(), mod)
+			if b.weapon and not SwordArt.behind_body(view):
+				SwordArt.draw_in_hand(self, b.weapon.id, view, pos, mod)
 		else:
 			var col := b.data.color
 			if b.is_ko():

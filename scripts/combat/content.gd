@@ -66,11 +66,12 @@ static var _sprite_cache: Dictionary = {}
 ## white box in the Compatibility renderer.
 static func warm_sprites(sprite_ids: Array) -> void:
 	for id in sprite_ids:
-		for direction in ["west", "east", "south"]:
+		for direction in ["south-west", "south-east", "south"]:
 			sprite_texture(id, direction)
 
 
-## Character art for a sprite id and direction ("west", "east", "south"),
+## Character art for a sprite id and direction ("south-west", "south-east",
+## "south"; "west"/"east" side views also exist),
 ## or null when there is no art yet.
 static func sprite_texture(sprite_id: String, direction: String) -> Texture2D:
 	if sprite_id == "":

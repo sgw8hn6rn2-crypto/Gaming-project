@@ -69,13 +69,15 @@ func strike_rect() -> Rect2:
 
 
 func _draw() -> void:
-	var tex := Content.sprite_texture(sprite, "east" if facing > 0 else "west")
+	var view := "south-east" if facing > 0 else "south-west"
+	var tex := Content.sprite_texture(sprite, view)
 	if tex:
 		var pos := Vector2(-tex.get_width() / 2.0, 2 - tex.get_height()).round()
+		if weapon and SwordArt.behind_body(view):
+			SwordArt.draw_in_hand(self, weapon.id, view, pos)
 		draw_texture(tex, pos)
-		if weapon:
-			var left := facing < 0
-			draw_texture(SwordArt.texture(weapon.id, left), (pos + SwordArt.hand_offset(left) - Vector2(SwordArt.GRIP)).round())
+		if weapon and not SwordArt.behind_body(view):
+			SwordArt.draw_in_hand(self, weapon.id, view, pos)
 	else:
 		draw_rect(Rect2(Vector2(-SIZE.x / 2, -SIZE.y), SIZE), color)
 		draw_rect(Rect2(Vector2(-4 + facing * 2, -SIZE.y + 4), Vector2(3, 3)), Color.WHITE)
