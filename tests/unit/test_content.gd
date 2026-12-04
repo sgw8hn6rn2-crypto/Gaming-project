@@ -74,3 +74,27 @@ func test_missing_sprite_is_null_not_error() -> void:
 func test_enemies_have_sprites() -> void:
 	assert_eq(Content.shade().sprite, "shade")
 	assert_eq(Content.warden().sprite, "warden")
+
+
+func _mirrored(a: String, b: String) -> bool:
+	var ia: Image = load("res://art/characters/%s.png" % a).get_image()
+	var ib: Image = load("res://art/characters/%s.png" % b).get_image()
+	ia.flip_x()
+	# Compare what is visible: the importer may change the hidden colour of
+	# fully transparent pixels.
+	for y in ia.get_height():
+		for x in ia.get_width():
+			var pa := ia.get_pixel(x, y)
+			var pb := ib.get_pixel(x, y)
+			if pa.a == 0.0 and pb.a == 0.0:
+				continue
+			if pa != pb:
+				return false
+	return true
+
+
+## Weapons point the way the character faces: each pair of three-quarter views
+## is one drawing mirrored.
+func test_three_quarter_views_are_mirrors() -> void:
+	for id in ["swordsman", "shield_lance", "cook", "gunblade"]:
+		assert_true(_mirrored("%s_south-west" % id, "%s_south-east" % id), id)

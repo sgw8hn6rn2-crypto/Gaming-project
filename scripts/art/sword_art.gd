@@ -9,9 +9,11 @@ const GRIP := Vector2i(20, 8)
 ## Per three-quarter view of the 48x48 Swordsman sprite (measured from the
 ## art): where his right hand is, which way the blade points, and whether the
 ## sword is behind his body (his right hand is the far one when facing right).
+## The south-east view is the south-west one mirrored, so its grip mirrors too
+## (x' = 47 - x) and the blade points right.
 const VIEWS := {
 	"south-west": { "hand": Vector2(20, 26), "blade_left": true, "behind": false },
-	"south-east": { "hand": Vector2(19, 25), "blade_left": true, "behind": true },
+	"south-east": { "hand": Vector2(27, 26), "blade_left": false, "behind": false },
 }
 
 # id: [length, width, curve, guard half-width, blade, edge, guard, grip]
@@ -38,11 +40,20 @@ static func behind_body(view: String) -> bool:
 	return VIEWS[view]["behind"]
 
 
+## Top-left of the sword image relative to the sprite's top-left. The image
+## is mirrored for a right-pointing blade, which moves the grip to x = SIZE-1-x.
+static func draw_offset(view: String) -> Vector2:
+	var grip := Vector2(GRIP)
+	if not blade_left(view):
+		grip.x = SIZE - 1 - GRIP.x
+	return hand_offset(view) - grip
+
+
 ## Draws the sword for a sprite drawn at sprite_pos in the given view.
 static func draw_in_hand(ci: CanvasItem, id: StringName, view: String, sprite_pos: Vector2, modulate := Color.WHITE) -> void:
 	var tex := texture(id, blade_left(view))
 	if tex:
-		ci.draw_texture(tex, (sprite_pos + hand_offset(view) - Vector2(GRIP)).round(), modulate)
+		ci.draw_texture(tex, (sprite_pos + draw_offset(view)).round(), modulate)
 
 
 ## Builds every sword now (call during scene setup, never first inside _draw).

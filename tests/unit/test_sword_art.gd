@@ -32,9 +32,20 @@ func test_facing_mirrors() -> void:
 
 func test_three_quarter_views() -> void:
 	assert_eq(SwordArt.hand_offset("south-west"), Vector2(20, 26))
-	assert_eq(SwordArt.hand_offset("south-east"), Vector2(19, 25))
-	assert_false(SwordArt.behind_body("south-west"), "facing the viewer's left, the right hand is in front")
-	assert_true(SwordArt.behind_body("south-east"), "facing right, the right hand is the far one")
+	assert_eq(SwordArt.hand_offset("south-east"), Vector2(27, 26))
+	assert_true(SwordArt.blade_left("south-west"))
+	assert_false(SwordArt.blade_left("south-east"), "facing right, the blade points right")
+	assert_false(SwordArt.behind_body("south-west"))
+	assert_false(SwordArt.behind_body("south-east"))
+
+
+func test_facing_right_draw_mirrors_facing_left() -> void:
+	# The right-facing sprite is the left-facing one mirrored, so the sword's
+	# draw offset must mirror too: x' = 48 - sword width - x.
+	var left := SwordArt.draw_offset("south-west")
+	var right := SwordArt.draw_offset("south-east")
+	assert_eq(right.x, 48.0 - SwordArt.SIZE - left.x)
+	assert_eq(right.y, left.y)
 
 
 func test_greatsword_longer_than_rapier_wider() -> void:
