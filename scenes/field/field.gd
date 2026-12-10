@@ -8,6 +8,16 @@ const ENEMY_SCRIPT := "res://scenes/field/field_enemy.gd"
 const INTERACT_X := 16.0
 const INTERACT_Y := 10.0
 const MESSAGE_TIME := 2.5
+## Background layers, back to front. factor: how fast each scrolls with the
+## camera (0 = fixed sky, 1 = with the ground). Made with pixelcore (lit,
+## layered night city); each is at least Screen.W + (level width - Screen.W) *
+## factor wide so it never runs out.
+const BACKGROUND_LAYERS := [
+	{ "path": "res://art/backgrounds/night_sky.png", "factor": 0.0 },
+	{ "path": "res://art/backgrounds/night_far.png", "factor": 0.2 },
+	{ "path": "res://art/backgrounds/night_mid.png", "factor": 0.5 },
+]
+
 ## Sword in each chest, in map reading order (top row first): c0 is on the
 ## Shade's floating platform, c1 on the raised section, c2 near the start.
 const CHEST_SWORDS: Array[StringName] = [&"rapier", &"greatsword", &"sabre"]
@@ -26,10 +36,13 @@ var _message_t := 0.0
 var _t := 0.0
 var _font: Font
 var equip_menu
+var _bg_textures: Array[Texture2D] = []  # loaded in _ready (never first inside _draw)
 
 
 func _ready() -> void:
 	_font = ThemeDB.fallback_font
+	for layer in BACKGROUND_LAYERS:
+		_bg_textures.append(load(layer["path"]))
 	var art: Array = GameState.get_party().all_members().map(func(m: Battler) -> String: return m.data.sprite)
 	art.append(Content.shade().sprite)
 	Content.warm_sprites(art)
@@ -269,11 +282,13 @@ func _camera_left() -> float:
 
 func _draw() -> void:
 	var left := _camera_left()
-	# Sky and two parallax skyline layers (far moves slower than near).
-	draw_rect(Rect2(left, 0, Screen.W, map.height_px()), Color("#0f0f22"))
-	draw_circle(Vector2(left + Screen.W - 80, 40), 12, Color("#e8e4c9"))
-	_draw_skyline(left, 0.2, Color("#181834"), 110.0, 11)
-	_draw_skyline(left, 0.5, Color("#22223f"), 70.0, 23)
+	# Parallax background: each layer shifts by left * factor on screen.
+	draw_rect(Rect2(left, 0, Screen.W, map.height_px()), Color("#1a1a3a"))
+	for i in BACKGROUND_LAYERS.size():
+		var tex := _bg_textures[i] if i < _bg_textures.size() else null
+		if tex:
+			var factor: float = BACKGROUND_LAYERS[i]["factor"]
+			draw_texture(tex, Vector2(roundf(left * (1.0 - factor)), 0))
 	# Tiles in view only.
 	var c0 := maxi(int(left / LevelMap.TILE) - 1, 0)
 	var c1 := mini(int((left + Screen.W) / LevelMap.TILE) + 1, map.cols() - 1)
@@ -299,27 +314,6 @@ func _draw() -> void:
 		for spot in spots:
 			if _near(spot):
 				draw_string(_font, player.position + Vector2(-3, -28), "^", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color.YELLOW)
-
-
-func _draw_skyline(left: float, factor: float, col: Color, max_h: float, seed_value: int) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
-	var pattern := 400.0
-	var offset := left * (1.0 - factor)
-	var x := 0.0
-	var blocks: Array = []
-	while x < pattern:
-		var w := rng.randf_range(16, 40)
-		var h := rng.randf_range(max_h * 0.4, max_h)
-		blocks.append([x, w, h])
-		x += w + 3
-	for rep in range(-1, 3):
-		for b in blocks:
-			var bx: float = offset + fposmod(b[0] - left * factor, pattern) + rep * pattern - pattern
-			if bx + b[1] < left - 10 or bx > left + Screen.W + 10:
-				continue
-			var base := map.height_px() - 32.0
-			draw_rect(Rect2(bx, base - b[2], b[1], b[2] + 32), col)
 
 
 func _draw_save_point(at: Vector2) -> void:

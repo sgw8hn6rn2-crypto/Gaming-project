@@ -160,3 +160,16 @@ func test_player_frozen_while_menu_open() -> void:
 	assert_false(f.player.frozen)
 	_free(f)
 	GameState.new_game()
+
+
+func test_parallax_layers_cover_the_level() -> void:
+	GameState.new_game()
+	var f = _field()
+	for layer in f.BACKGROUND_LAYERS:
+		var tex: Texture2D = load(layer["path"])
+		assert_true(tex != null, layer["path"])
+		if tex == null:
+			continue
+		var needed: float = Screen.W + (f.map.width_px() - Screen.W) * layer["factor"]
+		assert_true(tex.get_width() >= needed, "%s is %d wide, needs %d" % [layer["path"], tex.get_width(), needed])
+	_free(f)
