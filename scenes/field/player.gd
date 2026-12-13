@@ -81,20 +81,39 @@ func _draw() -> void:
 	var view := "south-east" if facing > 0 else "south-west"
 	var tex := Content.sprite_texture(sprite, view)
 	if tex:
-		var pos := Vector2(-tex.get_width() / 2.0, 2 - tex.get_height()).round()
 		# The field strike skips the dash: it starts at the swing.
 		var e := _strike_e + Anim.DASH if _strike_e >= 0.0 else -1.0
 		var striking := Anim.slash_visible(e)
-		if striking:
+		var still := is_on_floor() and is_zero_approx(velocity.x)
+		# Cut-out animation frames when the character has them. They face
+		# left, so facing right draws them mirrored.
+		var idle_frames := Content.anim_frames(sprite, "idle")
+		var strike_frames := Content.anim_frames(sprite, "strike")
+		var frame_tex: Texture2D = null
+		var sf := Anim.strike_frame(e, strike_frames.size())
+		if sf >= 0:
+			frame_tex = strike_frames[sf]
+		elif still and not idle_frames.is_empty():
+			frame_tex = idle_frames[Anim.idle_frame(_t, 0.0, idle_frames.size())]
+		var draw_tex: Texture2D = frame_tex if frame_tex else tex
+		var pos := Vector2(-draw_tex.get_width() / 2.0, 2 - draw_tex.get_height()).round()
+		if striking and strike_frames.is_empty():
 			pos.x += facing * 3  # lean into the blow
-		elif is_on_floor() and is_zero_approx(velocity.x):
+		elif still and idle_frames.is_empty():
 			pos.y += Anim.idle_bob(_t, 0.0)
+		# The 48 px sprite's top-left (frames carry padding on both sides).
+		var origin := pos + Vector2((draw_tex.get_width() - 48) / 2.0, 0)
 		var swing := Anim.swing_angle(e)
 		if weapon and SwordArt.behind_body(view):
-			SwordArt.draw_in_hand(self, weapon.id, view, pos, Color.WHITE, swing)
-		draw_texture(tex, pos)
+			SwordArt.draw_in_hand(self, weapon.id, view, origin, Color.WHITE, swing)
+		if frame_tex and facing > 0:
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
+			draw_texture(draw_tex, pos)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		else:
+			draw_texture(draw_tex, pos)
 		if weapon and not SwordArt.behind_body(view):
-			SwordArt.draw_in_hand(self, weapon.id, view, pos, Color.WHITE, swing)
+			SwordArt.draw_in_hand(self, weapon.id, view, origin, Color.WHITE, swing)
 		if striking:
 			Anim.draw_slash(self, Vector2(facing * 20, -22), facing < 0, (e - Anim.DASH) / Anim.HOLD, 14.0)
 	else:

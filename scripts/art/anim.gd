@@ -55,3 +55,29 @@ static func draw_slash(ci: CanvasItem, center: Vector2, toward_left: bool, p: fl
 	for k in 3:
 		var r := radius - k * 3.0
 		ci.draw_arc(center, r, base + dir * start, base + dir * (start + sweep), 16, Color(1, 1, 1, a * (1.0 - k * 0.25)), 3.0 - k * 0.8)
+
+
+## Which of n strike frames shows at elapsed e (wind-up, thrust, full reach,
+## recover, rest), or -1 when not striking. Frames 1 and 2 split the HOLD.
+static func strike_frame(e: float, n: int) -> int:
+	if e < 0.0 or e >= TOTAL or n <= 0:
+		return -1
+	var i: int
+	if e < DASH:
+		i = 0
+	elif e < DASH + HOLD * 0.5:
+		i = 1
+	elif e < DASH + HOLD:
+		i = 2
+	elif e < DASH + HOLD + RETURN * 0.6:
+		i = 3
+	else:
+		i = 4
+	return mini(i, n - 1)
+
+
+## Idle frame at time t (fps frames a second), phase in seconds de-syncs characters.
+static func idle_frame(t: float, phase: float, n: int, fps := 4.0) -> int:
+	if n <= 0:
+		return -1
+	return int(floor((t + phase) * fps)) % n

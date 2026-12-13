@@ -68,6 +68,8 @@ static func warm_sprites(sprite_ids: Array) -> void:
 	for id in sprite_ids:
 		for direction in ["south-west", "south-east", "south"]:
 			sprite_texture(id, direction)
+		anim_frames(id, "idle")
+		anim_frames(id, "strike")
 
 
 ## Character art for a sprite id and direction ("south-west", "south-east",
@@ -101,3 +103,25 @@ static func sword(id: StringName) -> WeaponData:
 		&"wardens_edge":
 			return WeaponData.make(id, "Warden's Edge", "The Warden's dark blade. +5 attack, perfect-parry counters deal double.", 5, 1.0, 1.5, 2.0, Color("#ff4a4a"))
 	return null
+
+
+static var _anim_cache: Dictionary = {}
+
+
+## Cut-out animation frames (art/characters/anim/<sprite>_<anim>_<i>.png, made by
+## tools/anim/cutout_anim.py), drawn facing left. Empty when there are none.
+static func anim_frames(sprite_id: String, anim: String) -> Array[Texture2D]:
+	var key := "%s_%s" % [sprite_id, anim]
+	if _anim_cache.has(key):
+		return _anim_cache[key]
+	var out: Array[Texture2D] = []
+	if sprite_id != "":
+		var i := 0
+		while true:
+			var path := "res://art/characters/anim/%s_%s_%d.png" % [sprite_id, anim, i]
+			if not ResourceLoader.exists(path):
+				break
+			out.append(load(path))
+			i += 1
+	_anim_cache[key] = out  # held for the whole game (see warm_sprites)
+	return out

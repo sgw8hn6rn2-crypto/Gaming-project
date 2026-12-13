@@ -38,3 +38,21 @@ func test_slash_visible_only_around_impact() -> void:
 	assert_false(Anim.slash_visible(0.0))
 	assert_true(Anim.slash_visible(Anim.DASH + 0.02))
 	assert_false(Anim.slash_visible(Anim.TOTAL))
+
+
+func test_strike_frame_follows_the_dash() -> void:
+	# 5 strike frames: wind-up, thrust, full reach, recover, rest.
+	assert_eq(Anim.strike_frame(-1.0, 5), -1, "not striking")
+	assert_eq(Anim.strike_frame(0.0, 5), 0, "wind-up while dashing in")
+	assert_eq(Anim.strike_frame(Anim.DASH + 0.01, 5), 1, "thrust as the blow lands")
+	assert_eq(Anim.strike_frame(Anim.DASH + Anim.HOLD * 0.75, 5), 2, "full reach")
+	assert_eq(Anim.strike_frame(Anim.DASH + Anim.HOLD + 0.05, 5), 3, "recover on the way back")
+	assert_eq(Anim.strike_frame(Anim.TOTAL - 0.01, 5), 4, "rest pose before home")
+	assert_eq(Anim.strike_frame(Anim.TOTAL + 0.1, 5), -1)
+
+
+func test_idle_frame_cycles() -> void:
+	var seen := {}
+	for i in 40:
+		seen[Anim.idle_frame(i * 0.1, 0.0, 4)] = true
+	assert_eq(seen.size(), 4)

@@ -98,3 +98,13 @@ func _mirrored(a: String, b: String) -> bool:
 func test_three_quarter_views_are_mirrors() -> void:
 	for id in ["swordsman", "shield_lance", "cook", "gunblade"]:
 		assert_true(_mirrored("%s_south-west" % id, "%s_south-east" % id), id)
+
+
+func test_lancer_has_idle_and_strike_frames() -> void:
+	var idle := Content.anim_frames("shield_lance", "idle")
+	var strike := Content.anim_frames("shield_lance", "strike")
+	assert_eq(idle.size(), 4)
+	assert_eq(strike.size(), 5)
+	for t in idle + strike:
+		assert_true(t != null)
+	assert_eq(Content.anim_frames("musician", "idle").size(), 0, "no frames yet: empty, not an error")

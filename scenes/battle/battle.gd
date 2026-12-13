@@ -514,23 +514,32 @@ func _draw() -> void:
 				mod = Color(0.35, 0.35, 0.4, 0.6)
 			elif _flash.has(b):
 				mod = Color(4, 4, 4)
-			var pos := Vector2(r.get_center().x - tex.get_width() / 2.0, r.end.y + 2 - tex.get_height())
 			# Strike: dash to the enemy, swing, spring back. Otherwise breathe.
 			var e: float = now - _strikes[b] if _strikes.has(b) else -1.0
 			if e > Anim.TOTAL:
 				_strikes.erase(b)
+			# Cut-out animation frames when the character has them (else the
+			# whole sprite bobs).
+			var idle_frames := Content.anim_frames(b.data.sprite, "idle")
+			var strike_frames := Content.anim_frames(b.data.sprite, "strike")
+			var sf := Anim.strike_frame(e, strike_frames.size())
+			if sf >= 0:
+				tex = strike_frames[sf]
+			elif not idle_frames.is_empty() and not b.is_ko():
+				tex = idle_frames[Anim.idle_frame(now, i * 0.37, idle_frames.size())]
+			var pos := Vector2(r.get_center().x - tex.get_width() / 2.0, r.end.y + 2 - tex.get_height())
 			var reach := Anim.strike_reach(e)
 			pos.x = lerpf(pos.x, BOSS_RECT.end.x - 4.0, reach)
-			if reach == 0.0 and not b.is_ko():
+			if reach == 0.0 and not b.is_ko() and idle_frames.is_empty():
 				pos.y += Anim.idle_bob(now, i * 1.7)
-			body = Rect2(pos + Vector2(8, 4), Vector2(32, 44))
+			body = Rect2(r.get_center().x - 16 + (pos.x - (r.get_center().x - tex.get_width() / 2.0)), r.end.y - 44, 32, 44)
 			var view := "south-west"
 			var swing := Anim.swing_angle(e)
 			if b.weapon and SwordArt.behind_body(view):
-				SwordArt.draw_in_hand(self, b.weapon.id, view, pos, mod, swing)
+				SwordArt.draw_in_hand(self, b.weapon.id, view, pos + Vector2((tex.get_width() - 48) / 2.0, 0), mod, swing)
 			draw_texture(tex, pos.round(), mod)
 			if b.weapon and not SwordArt.behind_body(view):
-				SwordArt.draw_in_hand(self, b.weapon.id, view, pos, mod, swing)
+				SwordArt.draw_in_hand(self, b.weapon.id, view, pos + Vector2((tex.get_width() - 48) / 2.0, 0), mod, swing)
 			if Anim.slash_visible(e):
 				Anim.draw_slash(self, BOSS_RECT.get_center() + Vector2(10, 0), true, (e - Anim.DASH) / Anim.HOLD, 28.0)
 		else:
