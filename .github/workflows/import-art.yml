@@ -1,0 +1,34 @@
+name: Import art
+
+# Runs when new images land in art/incoming/ (pushed from GitHub Desktop).
+# Turns them into game frames and commits the result back to the same branch.
+on:
+  push:
+    paths:
+      - "art/incoming/*.png"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - run: python3 -I tools/art_import/auto_import.py
+      - name: Commit imported art
+        run: |
+          git config user.name "art-import-bot"
+          git config user.email "art-import-bot@users.noreply.github.com"
+          git add -A art docs/chatgpt/previews
+          if git diff --cached --quiet; then
+            echo "nothing new"
+          else
+            git commit -m "art: import new images from art/incoming"
+            git push
+          fi
