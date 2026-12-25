@@ -4,17 +4,26 @@ ChatGPT makes the artwork. Claude builds the game and decides the specs, and tur
 
 ## How to use this file
 
-1. Open a new ChatGPT conversation, or a ChatGPT Project so it remembers everything.
-2. Upload these images from `docs/chatgpt/reference/`:
-   - `01_characters_current.png`
-   - `02_battle_screen.png`
-   - `03_field_screen.png`
-   - `04_pixel_grid_example.png`
-3. Paste **Message 1** below.
-4. Then send the asset requests in order, one per message. Each request says which `ref_*.png` image to attach.
-5. Save each finished image into `art/incoming/` with the exact file name given in the request.
-6. If a frame looks wrong, ask ChatGPT to redo only that sheet. Use the fix phrases at the bottom of this file.
-7. When a few sheets are done, commit and push them in GitHub Desktop, then tell Claude "art is in". Claude imports them, wires them into the game and checks them in motion.
+Set up once (about 5 minutes):
+
+1. In ChatGPT, create a **Project** (for example "RPG art").
+2. Paste the box from `PROJECT_INSTRUCTIONS.md` into the Project's Instructions.
+3. Add `HANDOFF.md` and every image in `reference/` to the Project's Files.
+
+Then for each asset:
+
+1. In a chat inside the Project, type **next**.
+2. Download the image and save it into `art/incoming/` using the name ChatGPT writes after "SAVE AS".
+3. Not happy with it? Type **redo** plus what's wrong (see the fix phrases at the bottom).
+
+When you have some images (one or many):
+
+1. In GitHub Desktop, commit and **Push**.
+2. Wait about a minute. GitHub turns the images into game frames on its own (the "Import art" action) and puts previews in `docs/chatgpt/previews/`.
+3. **Fetch** and **Pull**, then press F5 in Godot.
+
+Nothing here costs extra. ChatGPT draws under your normal plan, and the GitHub action stays inside GitHub's free minutes.
+Animations that the game doesn't show yet (hurt, knocked out, walk, enemy moves, new characters) are imported too. Tell Claude once they are in, and Claude adds them to the game.
 
 ---
 
@@ -162,14 +171,12 @@ Pixel art at 480 x 270 resolution, each pixel drawn as a crisp square, limited p
 
 ## For Claude (importing)
 
-For each sheet in `art/incoming/`:
+Everything in `art/incoming/` is imported automatically by the "Import art" GitHub action (`.github/workflows/import-art.yml`), which runs `tools/art_import/auto_import.py`. To run it by hand:
 
 ```bash
-python3 -I tools/art_import/import_sheet.py art/incoming/cook_idle.png cook idle --frames 4 --palette art/characters/cook_south-west.png --preview /tmp/pv.png
+python3 -I tools/art_import/auto_import.py
 ```
 
-- Party: the defaults (`--height 46 --canvas 64x48`).
-- Warden: `--height 62 --canvas 80x64`.
-- Enemies face right: pass `--face right`. Enemy frames are not wired into battle yet.
-- Hurt, KO and walk frames are not wired yet either.
-- Base images for new characters: import with `--frames 1 --canvas 48x48`, then build the `*_south-west.png` view (and its mirror for `south-east`).
+It reads the file name to decide what each image is (`<sprite>_idle|strike|walk|hurt.png`, `<sprite>_base.png`, `battle_bg.png`, `title_bg.png`), writes frames and sprites, saves previews to `docs/chatgpt/previews/`, and moves each source to `art/incoming/done/`. For a single sheet with custom settings, use `tools/art_import/import_sheet.py` (see its header).
+
+Not shown in the game yet, so they need code once they arrive: hurt and KO frames, walk frames, enemy frames, and the Musician and Gambler sprites.
